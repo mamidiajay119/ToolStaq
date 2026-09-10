@@ -56,7 +56,18 @@ export async function subscribeToNewsletter(
   try {
     const audienceId = process.env.RESEND_AUDIENCE_ID;
 
-    // Standard behavior: add contact globally or to specific audience
+    // 1. Dual Save: Store in Supabase newsletter_subscribers table as backup
+    try {
+      const { getServiceRoleClient } = await import("@/lib/supabase");
+      const supabase = getServiceRoleClient();
+      await supabase
+        .from("newsletter_subscribers")
+        .upsert([{ email: email.toLowerCase().trim(), status: "active", updated_at: new Date().toISOString() }], { onConflict: "email" });
+    } catch (dbErr) {
+      console.warn("Supabase newsletter subscriber backup warning:", dbErr);
+    }
+
+    // 2. Add contact to Resend audience if configured
     const response = await resend.contacts.create({
       email: email,
       ...(audienceId ? { audienceId } : {}),

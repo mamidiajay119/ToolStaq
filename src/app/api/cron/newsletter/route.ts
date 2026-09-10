@@ -49,21 +49,45 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // 4. Fetch Contacts / Audience list from Resend or test_email query param
+    // 4. Fetch Contacts from Resend Audience and/or Supabase newsletter_subscribers table
     const audienceId = process.env.RESEND_AUDIENCE_ID;
     const testEmail = req.nextUrl.searchParams.get('test_email') || req.nextUrl.searchParams.get('email');
     let contactsList: { email: string; unsubscribed?: boolean }[] = [];
 
     if (testEmail) {
       contactsList = [{ email: testEmail }];
-    } else if (audienceId) {
-      try {
-        const response = await resend.contacts.list({ audienceId });
-        if (response.data?.data) {
-          contactsList = response.data.data.filter((c: any) => !c.unsubscribed);
+    } else {
+      // Option A: Fetch from Resend Audience
+      if (audienceId) {
+        try {
+          const response = await resend.contacts.list({ audienceId });
+          if (response.data?.data) {
+            contactsList = response.data.data.filter((c: any) => !c.unsubscribed);
+          }
+        } catch (err: any) {
+          console.warn('Could not fetch Resend audience contacts list:', err);
         }
-      } catch (err: any) {
-        console.warn('Could not fetch audience contacts list:', err);
+      }
+
+      // Option B: Fallback / Merge from Supabase newsletter_subscribers table
+      try {
+        const { getServiceRoleClient } = await import('@/lib/supabase');
+        const supabase = getServiceRoleClient();
+        const { data: dbSubscribers } = await supabase
+          .from('newsletter_subscribers')
+          .select('email')
+          .neq('status', 'unsubscribed');
+
+        if (dbSubscribers && dbSubscribers.length > 0) {
+          const existingEmails = new Set(contactsList.map(c => c.email.toLowerCase()));
+          for (const sub of dbSubscribers) {
+            if (sub.email && !existingEmails.has(sub.email.toLowerCase())) {
+              contactsList.push({ email: sub.email });
+            }
+          }
+        }
+      } catch (dbErr) {
+        console.warn('Could not fetch Supabase newsletter_subscribers table:', dbErr);
       }
     }
 
@@ -71,7 +95,7 @@ export async function GET(req: NextRequest) {
     if (contactsList.length === 0) {
       return NextResponse.json({
         success: true,
-        message: 'Newsletter compiled successfully (Top 5 AI News ready), but no active contacts were found. Pass ?test_email=your@email.com or configure RESEND_AUDIENCE_ID in .env.local to send to real subscribers.',
+        message: 'Newsletter compiled successfully (Top 5 AI News ready), but no active contacts were found in Resend Audience or Supabase database. Pass ?test_email=your@email.com or configure RESEND_AUDIENCE_ID in .env.local to send to subscribers.',
         articlesCount: topArticles.length,
         articles: topArticles.map(a => ({ title: a.title, category: a.category })),
       });
