@@ -17,7 +17,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'openai',
     name: 'OpenAI',
-    logo_url: 'https://a.favicon.im/openai.com?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=openai.com',
     website_url: 'https://openai.com',
     openrouter_id: 'openai',
     provider_type: 'frontier',
@@ -27,7 +27,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'anthropic',
     name: 'Anthropic',
-    logo_url: 'https://a.favicon.im/anthropic.com?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=anthropic.com',
     website_url: 'https://anthropic.com',
     openrouter_id: 'anthropic',
     provider_type: 'frontier',
@@ -37,7 +37,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'google',
     name: 'Google DeepMind',
-    logo_url: 'https://a.favicon.im/deepmind.google?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=deepmind.google',
     website_url: 'https://deepmind.google',
     openrouter_id: 'google',
     provider_type: 'frontier',
@@ -47,7 +47,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'deepseek',
     name: 'DeepSeek',
-    logo_url: 'https://a.favicon.im/deepseek.com?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=deepseek.com',
     website_url: 'https://deepseek.com',
     openrouter_id: 'deepseek',
     provider_type: 'open-weight',
@@ -57,7 +57,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'meta',
     name: 'Meta AI',
-    logo_url: 'https://a.favicon.im/meta.com?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=meta.com',
     website_url: 'https://ai.meta.com',
     openrouter_id: 'meta-llama',
     provider_type: 'open-weight',
@@ -67,7 +67,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'mistral',
     name: 'Mistral AI',
-    logo_url: 'https://a.favicon.im/mistral.ai?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=mistral.ai',
     website_url: 'https://mistral.ai',
     openrouter_id: 'mistralai',
     provider_type: 'open-weight',
@@ -77,7 +77,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'nvidia',
     name: 'NVIDIA',
-    logo_url: 'https://a.favicon.im/nvidia.com?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=nvidia.com',
     website_url: 'https://nvidia.com/ai',
     openrouter_id: 'nvidia',
     provider_type: 'infrastructure',
@@ -87,7 +87,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'xai',
     name: 'xAI',
-    logo_url: 'https://a.favicon.im/x.ai?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=x.ai',
     website_url: 'https://x.ai',
     openrouter_id: 'x-ai',
     provider_type: 'frontier',
@@ -97,7 +97,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'cohere',
     name: 'Cohere',
-    logo_url: 'https://a.favicon.im/cohere.com?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=cohere.com',
     website_url: 'https://cohere.com',
     openrouter_id: 'cohere',
     provider_type: 'frontier',
@@ -107,7 +107,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'stability-ai',
     name: 'Stability AI',
-    logo_url: 'https://a.favicon.im/stability.ai?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=stability.ai',
     website_url: 'https://stability.ai',
     openrouter_id: 'stabilityai',
     provider_type: 'specialized',
@@ -117,7 +117,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'elevenlabs',
     name: 'ElevenLabs',
-    logo_url: 'https://a.favicon.im/elevenlabs.io?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=elevenlabs.io',
     website_url: 'https://elevenlabs.io',
     openrouter_id: 'elevenlabs',
     provider_type: 'specialized',
@@ -127,7 +127,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'moonshot-kimi',
     name: 'Moonshot AI (Kimi)',
-    logo_url: 'https://a.favicon.im/moonshot.cn?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=moonshot.cn',
     website_url: 'https://moonshot.cn',
     openrouter_id: 'moonshot',
     provider_type: 'frontier',
@@ -137,7 +137,7 @@ export const FALLBACK_PROVIDERS: Provider[] = [
   {
     slug: 'black-forest-labs',
     name: 'Black Forest Labs',
-    logo_url: 'https://a.favicon.im/blackforestlabs.ai?larger=true',
+    logo_url: 'https://www.google.com/s2/favicons?sz=128&domain=blackforestlabs.ai',
     website_url: 'https://blackforestlabs.ai',
     openrouter_id: 'black-forest-labs',
     provider_type: 'specialized',

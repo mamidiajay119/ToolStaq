@@ -100,7 +100,7 @@ export async function subscribeToNewsletter(
       await resend.emails.send({
         from: "toolstaq Newsletter <newsletter@toolstaq.com>",
         to: email,
-        subject: "Welcome to toolstaq — AI News, Simplified 🎉",
+        subject: "Welcome to toolstaq — AI News, Simplified",
         html: welcomeHtml,
         headers: {
           'List-Unsubscribe': `<${unsubscribeUrl}>`,

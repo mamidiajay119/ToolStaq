@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, X, ChevronRight, Globe, MapPin, Cpu, ArrowUpRight, Sparkles } from 'lucide-react';
 import type { Provider } from '@/lib/providers';
+import ToolLogo from '@/components/tools/ToolLogo';
 
 interface ProvidersClientProps {
   providers: Provider[];
@@ -331,13 +332,13 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
                             boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
                             flexShrink: 0,
                           }}>
-                            <img
-                              src={p.logo_url}
-                              alt={p.name}
-                              width={42}
-                              height={42}
-                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            />
+                          <ToolLogo
+                            url={p.website_url}
+                            icon="✨"
+                            favicon_url={p.logo_url}
+                            size={42}
+                            borderRadius={12}
+                          />
                           </div>
                           <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '130px' }}>
                             {p.name}
@@ -390,12 +391,12 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
                   <Link key={p.slug} href={`/providers/${p.slug}`} className="provider-card">
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <img
-                          src={p.logo_url}
-                          alt={p.name}
-                          width={44}
-                          height={44}
-                          style={{ borderRadius: '12px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }}
+                        <ToolLogo
+                          url={p.website_url}
+                          icon="✨"
+                          favicon_url={p.logo_url}
+                          size={44}
+                          borderRadius={12}
                         />
                         <div>
                           <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2 }}>

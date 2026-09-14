@@ -29,7 +29,7 @@ function escapeHtml(str: string): string {
  * Generates the Light Mode Branded Weekly AI Digest HTML Email Template
  */
 export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSUBSCRIBE_URL }: WeeklyDigestParams): string {
-  const newsList = articles.slice(0, 5);
+  const newsList = articles.slice(0, 10);
 
   const articlesHtml = newsList.map((article) => {
     const title = escapeHtml(article.title);
@@ -50,12 +50,20 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
         <p style="margin: 0 0 14px 0; font-size: 13px; color: #4b5563; line-height: 1.55;">
           ${excerpt}
         </p>
-        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #9ca3af; border-top: 1px solid #f3f4f6; padding-top: 12px;">
-          <span>${source} &bull; ${date}</span>
-          <a href="${url}" target="_blank" style="display: inline-block; padding: 6px 14px; background-color: #8b5cf6; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 12px; font-weight: 600;">
-            Read Story &rarr;
-          </a>
-        </div>
+
+        <!-- HTML Table layout for 100% email client compatibility (prevents overlap in Gmail/Outlook) -->
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="border-top: 1px solid #f3f4f6; margin-top: 12px; padding-top: 12px;">
+          <tr>
+            <td align="left" style="vertical-align: middle; font-size: 12px; color: #9ca3af;">
+              ${source} &bull; ${date}
+            </td>
+            <td align="right" style="vertical-align: middle; width: 120px;">
+              <a href="${url}" target="_blank" style="display: inline-block; padding: 7px 14px; background-color: #8b5cf6; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;">
+                Read Story &rarr;
+              </a>
+            </td>
+          </tr>
+        </table>
       </div>
     `;
   }).join('');
@@ -84,7 +92,7 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
                       <img src="https://toolstaq.com/logo.png" alt="toolstaq" width="34" height="34" style="display: block; border-radius: 8px; width: 34px; height: 34px;" />
                     </td>
                     <td style="vertical-align: middle;">
-                      <span style="font-size: 26px; font-weight: 800; color: #8b5cf6; letter-spacing: -0.03em;">toolstaq</span>
+                      <span style="font-size: 26px; font-weight: 800; color: #111827; letter-spacing: -0.035em;">toolstaq</span>
                     </td>
                   </tr>
                 </table>
@@ -99,13 +107,13 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
           <tr>
             <td style="padding: 28px 32px 20px 32px; background: linear-gradient(180deg, #f8f5ff 0%, #ffffff 100%);">
               <div style="display: inline-block; padding: 4px 12px; border-radius: 99px; background-color: #ffffff; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #8b5cf6; margin-bottom: 12px;">
-                + Top 5 Weekly AI Headlines
+                + Top 10 Weekly AI Headlines
               </div>
               <h1 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; color: #111827; letter-spacing: -0.02em;">
                 The Signal in AI This Week
               </h1>
               <p style="margin: 0; font-size: 14px; color: #4b5563; line-height: 1.6;">
-                Here are the top 5 curated AI breakthroughs, model releases, and engineering trends verified by the <strong>toolstaq</strong> editorial team.
+                Here are the top 10 curated AI breakthroughs, model releases, and engineering trends verified by the <strong>toolstaq</strong> editorial team.
               </p>
             </td>
           </tr>
@@ -204,7 +212,7 @@ export function renderWelcomeEmailHtml({ email, recentArticles, unsubscribeUrl =
                       <img src="https://toolstaq.com/logo.png" alt="toolstaq" width="34" height="34" style="display: block; border-radius: 8px; width: 34px; height: 34px;" />
                     </td>
                     <td style="vertical-align: middle;">
-                      <span style="font-size: 26px; font-weight: 800; color: #8b5cf6; letter-spacing: -0.03em;">toolstaq</span>
+                      <span style="font-size: 26px; font-weight: 800; color: #111827; letter-spacing: -0.035em;">toolstaq</span>
                     </td>
                   </tr>
                 </table>

@@ -28,8 +28,8 @@ export async function GET(req: NextRequest) {
 
     const emailType = req.nextUrl.searchParams.get('type') || 'digest';
 
-    // 2. Fetch Top 5 AI News Headlines of the week
-    const topArticles = await getTopAINewsForNewsletter(5);
+    // 2. Fetch Top 10 AI News Headlines of the week
+    const topArticles = await getTopAINewsForNewsletter(10);
     if (!topArticles || topArticles.length === 0) {
       return NextResponse.json({
         success: false,
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
 
     // 3. Check Resend configuration
     if (!resend) {
-      console.log('[Dev Simulation] Newsletter Cron Executed with Top 5 Articles:', topArticles.map(a => a.title));
+      console.log('[Dev Simulation] Newsletter Cron Executed with Top 10 Articles:', topArticles.map(a => a.title));
       return NextResponse.json({
         success: true,
         simulation: true,
@@ -95,7 +95,7 @@ export async function GET(req: NextRequest) {
     if (contactsList.length === 0) {
       return NextResponse.json({
         success: true,
-        message: 'Newsletter compiled successfully (Top 5 AI News ready), but no active contacts were found in Resend Audience or Supabase database. Pass ?test_email=your@email.com or configure RESEND_AUDIENCE_ID in .env.local to send to subscribers.',
+        message: 'Newsletter compiled successfully (Top 10 AI News ready), but no active contacts were found in Resend Audience or Supabase database. Pass ?test_email=your@email.com or configure RESEND_AUDIENCE_ID in .env.local to send to subscribers.',
         articlesCount: topArticles.length,
         articles: topArticles.map(a => ({ title: a.title, category: a.category })),
       });
@@ -113,8 +113,8 @@ export async function GET(req: NextRequest) {
           : renderWeeklyDigestHtml({ articles: topArticles, unsubscribeUrl });
 
         const subject = emailType === 'welcome'
-          ? 'Welcome to toolstaq — AI News, Simplified 🎉'
-          : 'toolstaq Intel: Top 5 AI News Headlines This Week ⚡';
+          ? 'Welcome to toolstaq — AI News, Simplified'
+          : 'toolstaq Intel: Top 10 AI News Headlines This Week';
 
         const fromEmail = process.env.RESEND_FROM_EMAIL || 'toolstaq Newsletter <newsletter@toolstaq.com>';
 
