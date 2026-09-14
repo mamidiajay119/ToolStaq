@@ -2,23 +2,30 @@ import { fetchLatestAINews, fetchTopThisWeek } from '@/lib/news';
 import type { NewsArticle } from '@/app/news/page';
 
 /**
- * Aggregates the Top 5 AI News Headlines for the newsletter digest
+ * Aggregates up to 10 AI News Headlines for the newsletter digest
  */
-export async function getTopAINewsForNewsletter(limit: number = 5): Promise<NewsArticle[]> {
+export async function getTopAINewsForNewsletter(limit: number = 10): Promise<NewsArticle[]> {
   try {
-    // Try fetching top performing articles first
+    // 1. Fetch top performing articles from the week
     const topArticles = await fetchTopThisWeek(limit);
     if (topArticles && topArticles.length >= limit) {
       return topArticles.slice(0, limit);
     }
 
-    // Fallback to latest AI news articles
+    // 2. Fetch latest AI news articles to fill remaining slots up to limit
     const latestArticles = await fetchLatestAINews(limit * 2);
-    if (latestArticles && latestArticles.length > 0) {
-      return latestArticles.slice(0, limit);
+    const combined: NewsArticle[] = [...(topArticles || [])];
+    const seenSlugs = new Set(combined.map((a) => a.slug));
+
+    for (const article of latestArticles || []) {
+      if (article.slug && !seenSlugs.has(article.slug)) {
+        seenSlugs.add(article.slug);
+        combined.push(article);
+      }
+      if (combined.length >= limit) break;
     }
 
-    return [];
+    return combined.slice(0, limit);
   } catch (error) {
     console.error('[Newsletter Aggregator] Error fetching AI news:', error);
     return [];
