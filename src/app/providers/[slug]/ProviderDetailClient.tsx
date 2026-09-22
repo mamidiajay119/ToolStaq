@@ -165,9 +165,10 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
                   rel="noopener noreferrer"
                   className="btn-primary"
                   style={{
-                    padding: '10px 22px',
-                    borderRadius: '12px',
-                    fontSize: '0.90rem',
+                    padding: '8px 18px',
+                    height: '38px',
+                    borderRadius: '10px',
+                    fontSize: '0.85rem',
                     fontWeight: 600,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -175,7 +176,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
                     textDecoration: 'none',
                   }}
                 >
-                  Visit {provider.name.split(' ')[0]} <ChevronRight size={15} strokeWidth={2.5} />
+                  Visit {provider.name} <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.85 }} />
                 </a>
               </div>
             </div>
