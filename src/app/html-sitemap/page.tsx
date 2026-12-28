@@ -56,10 +56,7 @@ export default async function HtmlSitemapPage() {
     <div className="container-xl" style={{ padding: '3.5rem 1.5rem 6rem' }}>
       {/* Header Banner */}
       <div style={{ marginBottom: '3rem', textAlign: 'left' }}>
-        <div className="monochrome-pill-badge" style={{ marginBottom: '1rem' }}>
-          <span>+ Directory Index</span>
-        </div>
-        <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.75rem)', fontWeight: 800, letterSpacing: '-0.02em', marginBottom: '0.75rem', color: 'var(--text-primary)' }}>
+        <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.75rem)', fontWeight: 500, letterSpacing: '-0.02em', marginBottom: '0.75rem', color: 'var(--text-primary)' }}>
           Sitemap
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', maxWidth: '720px', lineHeight: 1.6 }}>

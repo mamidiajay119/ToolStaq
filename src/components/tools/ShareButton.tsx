@@ -21,18 +21,25 @@ export default function ShareButton({ toolName, toolTitle, toolSlug }: ShareButt
 
   const shareText = `Check out ${toolName}${toolTitle ? ` — ${toolTitle}` : ''} on toolstaq!`;
 
-  // Close popover when clicking outside
+  // Close popover when clicking outside or pressing Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    }
     if (open) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, [open]);
 
@@ -72,10 +79,13 @@ export default function ShareButton({ toolName, toolTitle, toolSlug }: ShareButt
     <div ref={modalRef} style={{ position: 'relative', display: 'inline-block' }}>
       {/* Trigger Button */}
       <button
+        type="button"
         onClick={() => setOpen(!open)}
         className="share-trigger-btn"
         title="Share tool"
         aria-label="Share tool"
+        aria-expanded={open}
+        aria-haspopup="menu"
         style={{
           width: '38px',
           height: '38px',
@@ -98,6 +108,8 @@ export default function ShareButton({ toolName, toolTitle, toolSlug }: ShareButt
       {/* Share Popover Modal matching reference screenshot */}
       {open && (
         <div
+          role="menu"
+          aria-label="Share options"
           className="share-popover-card"
           style={{
             position: 'absolute',
@@ -117,6 +129,8 @@ export default function ShareButton({ toolName, toolTitle, toolSlug }: ShareButt
         >
           {/* Option 1: Copy link */}
           <button
+            type="button"
+            role="menuitem"
             onClick={handleCopyLink}
             className="share-menu-item"
             style={{

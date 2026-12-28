@@ -3,19 +3,6 @@ import type { Tool } from '@/types/tool';
 import { getPricingLabel } from '@/lib/tools';
 import ToolLogo from '@/components/tools/ToolLogo';
 
-function getPricingClass(model: string, freeTrial: boolean): string {
-  if (freeTrial && model === 'freemium') return 'badge pricing-free';
-  if (freeTrial) return 'badge pricing-freemium';
-  const map: Record<string, string> = {
-    freemium: 'badge pricing-freemium',
-    subscription: 'badge pricing-subscription',
-    'usage-based': 'badge pricing-usage',
-    'one-time': 'badge pricing-onetime',
-    'custom pricing': 'badge pricing-custom',
-  };
-  return map[model] || 'badge pricing-subscription';
-}
-
 interface ToolCardProps {
   tool: Tool;
   hideRecommendedBadge?: boolean;
@@ -23,7 +10,6 @@ interface ToolCardProps {
 
 export default function ToolCard({ tool, hideRecommendedBadge = false }: ToolCardProps) {
   const pricingLabel = getPricingLabel(tool);
-  const pricingClass = getPricingClass(tool.pricing_model, tool.free_trial);
 
   return (
     <Link href={`/tools/${tool.slug}`} scroll={true} style={{ textDecoration: 'none', display: 'block', height: '100%' }}>
@@ -42,7 +28,7 @@ export default function ToolCard({ tool, hideRecommendedBadge = false }: ToolCar
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
               <h3 style={{
-                fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)',
+                fontSize: '1rem', fontWeight: 500, color: 'var(--text-primary)',
                 whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 margin: 0, lineHeight: 1.2,
                 maxWidth: '100%',

@@ -76,22 +76,6 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
   return (
     <>
       <style>{`
-        .tools-hero-card {
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 3rem 2.5rem;
-          margin-bottom: 2.5rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-          position: relative;
-          overflow: hidden;
-        }
-        [data-theme='dark'] .tools-hero-card {
-          background: linear-gradient(135deg, #130f24 0%, #1a1432 50%, #140f26 100%);
-          border: 1px solid rgba(139, 92, 246, 0.25);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-        }
-
         .tools-hero-layout {
           display: grid;
           grid-template-columns: 1fr;
@@ -106,7 +90,7 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
 
         .tools-hero-heading {
           font-size: 2.4rem;
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
@@ -129,7 +113,6 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
           border: var(--border-width, 1px) solid var(--border-subtle);
           background: var(--bg-secondary);
           color: var(--text-primary);
-          outline: none;
           transition: border-color 150ms ease, box-shadow 150ms ease;
         }
         .tools-search-bar:focus {
@@ -149,6 +132,7 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
 
         .tools-matrix-cell {
           height: 115px;
+          width: 100%;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -157,6 +141,9 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
           padding: 1rem;
           text-decoration: none;
           cursor: pointer;
+          background: transparent;
+          border: none;
+          font-family: inherit;
         }
         .cell-top-left { border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
         .cell-top-right { border-bottom: 1px solid var(--border-subtle); }
@@ -177,14 +164,10 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
         }
       `}</style>
 
-      <div className="tools-hero-card">
+      <div className="page-hero-card">
         <div className="tools-hero-layout">
-          {/* Left Column: Pill, Headline, Subtitle, CTAs, Search */}
+          {/* Left Column: Headline, Subtitle, CTAs, Search */}
           <div>
-            <div className="monochrome-pill-badge" style={{ marginBottom: '1rem' }}>
-              <span>+ AI Directory</span>
-            </div>
-
             <h1 className="tools-hero-heading">
               The right AI tools to power
               <br />
@@ -242,6 +225,7 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
             <div style={{ position: 'relative', width: '100%', maxWidth: '480px' }}>
               <Search
                 size={16}
+                aria-hidden="true"
                 style={{
                   position: 'absolute',
                   left: '14px',
@@ -258,11 +242,14 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
                   setSearch(e.target.value);
                   setPage(1);
                 }}
+                aria-label="Search AI tools"
                 placeholder={`Search ${totalCount > 0 ? totalCount.toLocaleString() : '2,700'}+ AI tools...`}
                 className="tools-search-bar"
               />
               {search && (
                 <button
+                  type="button"
+                  aria-label="Clear search"
                   onClick={() => {
                     setSearch('');
                     setPage(1);
@@ -278,7 +265,7 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
                     color: 'var(--text-muted)',
                   }}
                 >
-                  <X size={15} />
+                  <X size={15} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -296,8 +283,10 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
                 const cellClass = cellClasses[idx];
 
                 return (
-                  <div
+                  <button
                     key={idx}
+                    type="button"
+                    aria-label={`Filter directory by ${tool.name}`}
                     className={`tools-matrix-cell ${cellClass}`}
                     onClick={() => handleToolClick(tool.query)}
                   >
@@ -321,7 +310,7 @@ export default function ToolsHeroBanner({ search, setSearch, setPage, totalCount
                         </span>
                       </motion.div>
                     </AnimatePresence>
-                  </div>
+                  </button>
                 );
               })}
 

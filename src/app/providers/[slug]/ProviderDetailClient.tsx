@@ -35,8 +35,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
           overflow: hidden;
         }
         [data-theme='dark'] .provider-detail-hero {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border-color: rgba(139, 92, 246, 0.2);
+          box-shadow: var(--shadow-card);
         }
 
         .provider-hero-top-badge {
@@ -125,7 +124,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
           {/* Top Right Status Badge */}
           <div className="provider-hero-top-badge">
             <span className="monochrome-pill-badge">
-              <span>+ {provider.provider_type.replace('-', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}</span>
+              <span>{provider.provider_type.replace('-', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}</span>
             </span>
           </div>
 
@@ -141,7 +140,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
 
             <div style={{ flex: 1, minWidth: '280px' }}>
               {/* Title */}
-              <h1 style={{ fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.035em', margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
+              <h1 style={{ fontSize: '1.75rem', fontWeight: 500, letterSpacing: '-0.035em', margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
                 {provider.name}
               </h1>
 
@@ -186,9 +185,6 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
         {/* Section 1: Live Models Auto-Synced from OpenRouter */}
         <div style={{ marginBottom: '3.5rem' }}>
           <div style={{ marginBottom: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
-            <div className="monochrome-pill-badge-sm">
-              <span>+ Active Models</span>
-            </div>
             <h2 style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
               Active Model Families ({liveModels.length})
             </h2>
@@ -221,7 +217,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
                     <div key={m.id} className="model-spec-card">
                       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
                         <div style={{ minWidth: 0, flex: 1 }}>
-                          <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 2px 0', lineHeight: 1.3 }}>
+                          <h3 style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 2px 0', lineHeight: 1.3 }}>
                             {cleanName}
                           </h3>
                           <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontFamily: 'monospace', wordBreak: 'break-all' }}>
@@ -230,7 +226,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
                         </div>
 
                         {modalityLabel && (
-                          <span className="monochrome-pill-badge-sm" style={{ fontSize: '0.68rem', flexShrink: 0 }}>
+                          <span className="monochrome-pill-badge-sm" style={{ fontSize: '0.75rem', flexShrink: 0 }}>
                             {modalityLabel}
                           </span>
                         )}
@@ -280,9 +276,6 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
 
         {/* Section 2: Ecosystem Tools */}
         <div style={{ marginTop: '3.5rem', marginBottom: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
-          <div className="monochrome-pill-badge-sm">
-            <span>+ Ecosystem</span>
-          </div>
           <h2 style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
             Tools Powered by or Integrated with {provider.name} ({tools.length})
           </h2>
@@ -290,7 +283,9 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
 
         {tools.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '3.5rem 2rem', background: 'var(--bg-secondary)', borderRadius: '16px', border: '1px solid var(--border-subtle)', marginBottom: '3.5rem' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🤖</div>
+            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--text-secondary)' }}>
+              <Cpu size={22} aria-hidden="true" />
+            </div>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '0.5rem' }}>No linked tools yet</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>Tools built on this provider will appear here as they are indexed.</p>
           </div>

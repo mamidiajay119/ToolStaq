@@ -89,7 +89,7 @@ export async function subscribeToNewsletter(
 
     // Send instant Light Mode branded Welcome Email with recent Top AI news preview
     try {
-      const recentArticles = await getTopAINewsForNewsletter(3);
+      const recentArticles = await getTopAINewsForNewsletter(5);
       const unsubscribeUrl = `https://toolstaq.com/unsubscribe?email=${encodeURIComponent(email)}`;
       const welcomeHtml = renderWelcomeEmailHtml({
         email,

@@ -26,6 +26,14 @@ function escapeHtml(str: string): string {
 }
 
 /**
+ * Routes external article images through toolstaq's image proxy for reliable email delivery
+ */
+function getEmailImageUrl(imageUrl?: string): string | null {
+  if (!imageUrl || !imageUrl.trim()) return null;
+  return `https://toolstaq.com/api/image-proxy?url=${encodeURIComponent(imageUrl.trim())}`;
+}
+
+/**
  * Generates the Light Mode Branded Weekly AI Digest HTML Email Template
  */
 export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSUBSCRIBE_URL }: WeeklyDigestParams): string {
@@ -38,27 +46,43 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
     const source = escapeHtml(article.source || 'AI Intel');
     const date = escapeHtml(article.date || 'Recently');
     const url = article.url || `https://toolstaq.com/news/${article.slug}`;
+    const imgSrc = getEmailImageUrl(article.image_url);
+
+    const thumbnailCell = imgSrc
+      ? `
+            <td width="104" valign="top" style="width: 104px; vertical-align: top; padding-right: 16px;">
+              <a href="${url}" target="_blank" style="display: block; text-decoration: none;">
+                <img src="${imgSrc}" alt="${title}" width="88" height="88" style="display: block; width: 88px; height: 88px; object-fit: cover; border-radius: 10px; border: 1px solid #e5e7eb; background-color: #f3f4f6;" />
+              </a>
+            </td>`
+      : '';
 
     return `
       <div style="background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.02);">
-        <div style="display: inline-block; padding: 3px 10px; border-radius: 99px; background-color: #f3f4f6; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #374151; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em;">
-          + ${category}
-        </div>
-        <h3 style="margin: 0 0 8px 0; font-size: 17px; font-weight: 700; color: #111827; line-height: 1.35; letter-spacing: -0.01em;">
-          <a href="${url}" target="_blank" style="color: #111827; text-decoration: none;">${title}</a>
-        </h3>
-        <p style="margin: 0 0 14px 0; font-size: 13px; color: #4b5563; line-height: 1.55;">
-          ${excerpt}
-        </p>
+        <table width="100%" border="0" cellspacing="0" cellpadding="0">
+          <tr>${thumbnailCell}
+            <td valign="top" style="vertical-align: top;">
+              <div style="display: inline-block; padding: 3px 10px; border-radius: 99px; background-color: #f3f4f6; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #374151; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em;">
+                ${category}
+              </div>
+              <h3 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 700; color: #111827; line-height: 1.35; letter-spacing: -0.01em;">
+                <a href="${url}" target="_blank" style="color: #111827; text-decoration: none;">${title}</a>
+              </h3>
+              <p style="margin: 0; font-size: 13px; color: #4b5563; line-height: 1.55;">
+                ${excerpt}
+              </p>
+            </td>
+          </tr>
+        </table>
 
         <!-- HTML Table layout for 100% email client compatibility (prevents overlap in Gmail/Outlook) -->
-        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="border-top: 1px solid #f3f4f6; margin-top: 12px; padding-top: 12px;">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="border-top: 1px solid #f3f4f6; margin-top: 14px; padding-top: 12px;">
           <tr>
-            <td align="left" style="vertical-align: middle; font-size: 12px; color: #9ca3af;">
+            <td align="left" style="vertical-align: middle; font-size: 12px; color: #6b7280;">
               ${source} &bull; ${date}
             </td>
             <td align="right" style="vertical-align: middle; width: 120px;">
-              <a href="${url}" target="_blank" style="display: inline-block; padding: 7px 14px; background-color: #8b5cf6; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;">
+              <a href="${url}" target="_blank" style="display: inline-block; padding: 7px 14px; background-color: #7c3aed; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;">
                 Read Story &rarr;
               </a>
             </td>
@@ -80,7 +104,7 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; padding: 32px 16px;">
     <tr>
       <td align="center">
-        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 680px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
           
           <!-- Top Header -->
           <tr>
@@ -106,8 +130,8 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
           <!-- Banner Intro -->
           <tr>
             <td style="padding: 28px 32px 20px 32px; background: linear-gradient(180deg, #f8f5ff 0%, #ffffff 100%);">
-              <div style="display: inline-block; padding: 4px 12px; border-radius: 99px; background-color: #ffffff; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #8b5cf6; margin-bottom: 12px;">
-                + Top 10 Weekly AI Headlines
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 99px; background-color: #ffffff; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #7c3aed; margin-bottom: 12px;">
+                Top 10 Weekly AI Headlines
               </div>
               <h1 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; color: #111827; letter-spacing: -0.02em;">
                 The Signal in AI This Week
@@ -134,7 +158,7 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
               <p style="margin: 0 0 16px 0; font-size: 13px; color: #6b7280;">
                 Discover over 2,700+ verified AI software tools and agents in our directory.
               </p>
-              <a href="https://toolstaq.com/tools" target="_blank" style="display: inline-block; padding: 9px 20px; background-color: #8b5cf6; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 13px; font-weight: 600;">
+              <a href="https://toolstaq.com/tools" target="_blank" style="display: inline-block; padding: 9px 20px; background-color: #7c3aed; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 13px; font-weight: 600;">
                 Explore Directory &rarr;
               </a>
             </td>
@@ -142,9 +166,9 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
 
           <!-- Footer -->
           <tr>
-            <td style="padding: 24px 32px; background-color: #ffffff; border-top: 1px solid #f3f4f6; text-align: center; font-size: 12px; color: #9ca3af; line-height: 1.5;">
+            <td style="padding: 24px 32px; background-color: #ffffff; border-top: 1px solid #f3f4f6; text-align: center; font-size: 12px; color: #6b7280; line-height: 1.5;">
               <p style="margin: 0 0 8px 0;">
-                You are receiving this email because you subscribed to updates on <a href="https://toolstaq.com" target="_blank" style="color: #8b5cf6; text-decoration: none;">toolstaq.com</a>.
+                You are receiving this email because you subscribed to updates on <a href="https://toolstaq.com" target="_blank" style="color: #7c3aed; text-decoration: none;">toolstaq.com</a>.
               </p>
               <p style="margin: 0;">
                 <a href="${unsubscribeUrl}" target="_blank" style="color: #6b7280; text-decoration: underline;">Unsubscribe</a> &bull;
@@ -167,23 +191,46 @@ export function renderWeeklyDigestHtml({ articles, unsubscribeUrl = DEFAULT_UNSU
  * Generates the Instant Light Mode Branded Welcome Email HTML Template
  */
 export function renderWelcomeEmailHtml({ email, recentArticles, unsubscribeUrl = DEFAULT_UNSUBSCRIBE_URL }: WelcomeEmailParams): string {
-  const topNewsPreview = recentArticles.slice(0, 3).map((article) => {
+  const topNewsPreview = recentArticles.slice(0, 5).map((article) => {
     const title = escapeHtml(article.title);
     const category = escapeHtml(article.category);
     const source = escapeHtml(article.source || 'AI Source');
     const url = article.url || `https://toolstaq.com/news/${article.slug}`;
+    const imgSrc = getEmailImageUrl(article.image_url);
+
+    const thumbnailCell = imgSrc
+      ? `
+            <td width="78" valign="middle" style="width: 78px; vertical-align: middle; padding-right: 14px;">
+              <a href="${url}" target="_blank" style="display: block; text-decoration: none;">
+                <img src="${imgSrc}" alt="${title}" width="64" height="64" style="display: block; width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid #e5e7eb; background-color: #f3f4f6;" />
+              </a>
+            </td>`
+      : '';
 
     return `
       <div style="background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-        <div style="display: inline-block; padding: 2px 8px; border-radius: 99px; background-color: #f3f4f6; border: 1px solid #e5e7eb; font-size: 10px; font-weight: 700; color: #374151; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;">
-          + ${category}
-        </div>
-        <div style="font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35;">
-          <a href="${url}" target="_blank" style="color: #111827; text-decoration: none;">${title} &rarr;</a>
-        </div>
-        <div style="font-size: 11px; color: #9ca3af; margin-top: 6px;">
-          Source: ${source}
-        </div>
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="table-layout: fixed;">
+          <tr>${thumbnailCell}
+            <td valign="middle" style="vertical-align: middle;">
+              <div style="display: inline-block; padding: 2px 8px; border-radius: 99px; background-color: #f3f4f6; border: 1px solid #e5e7eb; font-size: 10px; font-weight: 700; color: #374151; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em;">
+                ${category}
+              </div>
+              <table width="100%" border="0" cellspacing="0" cellpadding="0" style="table-layout: fixed;">
+                <tr>
+                  <td align="left" style="vertical-align: middle; font-size: 14px; font-weight: 700; color: #111827; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px;">
+                    <a href="${url}" target="_blank" style="color: #111827; text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${title}</a>
+                  </td>
+                  <td align="right" style="vertical-align: middle; width: 22px; font-size: 14px; font-weight: 700; color: #7c3aed; white-space: nowrap;">
+                    <a href="${url}" target="_blank" style="color: #7c3aed; text-decoration: none;">&rarr;</a>
+                  </td>
+                </tr>
+              </table>
+              <div style="font-size: 11px; color: #6b7280; margin-top: 6px;">
+                Source: ${source}
+              </div>
+            </td>
+          </tr>
+        </table>
       </div>
     `;
   }).join('');
@@ -200,7 +247,7 @@ export function renderWelcomeEmailHtml({ email, recentArticles, unsubscribeUrl =
   <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; padding: 32px 16px;">
     <tr>
       <td align="center">
-        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 600px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 680px; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.04);">
           
           <!-- Top Header -->
           <tr>
@@ -226,8 +273,8 @@ export function renderWelcomeEmailHtml({ email, recentArticles, unsubscribeUrl =
           <!-- Welcome Banner Section -->
           <tr>
             <td style="padding: 32px; background: linear-gradient(180deg, #f8f5ff 0%, #ffffff 100%);">
-              <div style="display: inline-block; padding: 4px 12px; border-radius: 99px; background-color: #ffffff; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #8b5cf6; margin-bottom: 12px;">
-                + Welcome to toolstaq
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 99px; background-color: #ffffff; border: 1px solid #e5e7eb; font-size: 11px; font-weight: 600; color: #7c3aed; margin-bottom: 12px;">
+                Welcome to toolstaq
               </div>
               <h1 style="margin: 0 0 12px 0; font-size: 24px; font-weight: 800; color: #111827; letter-spacing: -0.02em;">
                 You're in! Welcome aboard 🎉
@@ -244,7 +291,7 @@ export function renderWelcomeEmailHtml({ email, recentArticles, unsubscribeUrl =
 
               <!-- Primary Call To Action Button -->
               <div style="text-align: center; margin-top: 24px;">
-                <a href="https://toolstaq.com/tools" target="_blank" style="display: inline-block; padding: 8px 18px; background-color: #8b5cf6; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 13px; font-weight: 600;">
+                <a href="https://toolstaq.com/tools" target="_blank" style="display: inline-block; padding: 8px 18px; background-color: #7c3aed; color: #ffffff; text-decoration: none; border-radius: 10px; font-size: 13px; font-weight: 600;">
                   Explore 2,700+ AI Tools &rarr;
                 </a>
               </div>
@@ -253,7 +300,7 @@ export function renderWelcomeEmailHtml({ email, recentArticles, unsubscribeUrl =
 
           <!-- Footer -->
           <tr>
-            <td style="padding: 24px 32px; background-color: #ffffff; border-top: 1px solid #f3f4f6; text-align: center; font-size: 12px; color: #9ca3af; line-height: 1.5;">
+            <td style="padding: 24px 32px; background-color: #ffffff; border-top: 1px solid #f3f4f6; text-align: center; font-size: 12px; color: #6b7280; line-height: 1.5;">
               <p style="margin: 0 0 6px 0;">Subscribed address: <strong>${escapeHtml(email)}</strong></p>
               <p style="margin: 0;">
                 <a href="${unsubscribeUrl}" target="_blank" style="color: #6b7280; text-decoration: underline;">Unsubscribe</a> &bull;

@@ -67,7 +67,7 @@ export default function NewsletterForm() {
         <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
           Subscription Confirmed
         </h3>
-        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
+        <p role="status" aria-live="polite" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
           {status.message}
         </p>
       </div>
@@ -91,6 +91,8 @@ export default function NewsletterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter your email address"
+          aria-label="Email address"
+          autoComplete="email"
           style={{
             flex: '1 1 240px',
             padding: '8px 14px',
@@ -99,7 +101,6 @@ export default function NewsletterForm() {
             background: 'var(--bg-primary)',
             border: 'var(--border-width, 1px) solid var(--border-subtle)',
             color: 'var(--text-primary)',
-            outline: 'none',
           }}
         />
         <button 
@@ -121,30 +122,34 @@ export default function NewsletterForm() {
         >
           {isLoading ? (
             <>
-              Subscribed <Loader2 size={14} style={{ animation: 'spin 1s linear infinite' }} />
+              Subscribing… <Loader2 size={14} aria-hidden="true" style={{ animation: 'spin 1s linear infinite' }} />
             </>
           ) : (
             <>
-              Subscribe <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
+              Subscribe <ChevronRight size={15} strokeWidth={2.5} aria-hidden="true" style={{ opacity: 0.75 }} />
             </>
           )}
         </button>
       </form>
 
       {status && status.type === 'error' && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '8px',
-          fontSize: '0.85rem',
-          color: 'var(--accent-rose)',
-          marginTop: '1rem',
-          padding: '8px 12px',
-          borderRadius: '8px',
-          background: 'rgba(239, 68, 68, 0.05)',
-          border: 'var(--border-width, 1px) solid rgba(239, 68, 68, 0.15)',
-        }}>
+        <div
+          role="alert"
+          aria-live="assertive"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            fontSize: '0.85rem',
+            color: 'var(--accent-rose)',
+            marginTop: '1rem',
+            padding: '8px 12px',
+            borderRadius: '8px',
+            background: 'rgba(239, 68, 68, 0.05)',
+            border: 'var(--border-width, 1px) solid rgba(239, 68, 68, 0.15)',
+          }}
+        >
           <AlertCircle size={14} />
           <span>{status.message}</span>
         </div>

@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'motion/react';
-import { Search, X, ChevronRight, Plus, Sparkles, Code2, Bot, Zap, Palette, Video, Music, Wrench } from 'lucide-react';
+import { Search, X, ChevronRight } from 'lucide-react';
 import { slugifyCategory } from '@/lib/tools';
 import { CATEGORY_SHORT_DESCRIPTIONS } from '@/lib/category-content';
 import CategoryIcon from '@/components/ui/CategoryIcon';
@@ -19,41 +18,11 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
-  // Pool of top featured categories for matrix live rotation
-  const FEATURED_CATEGORIES = useMemo(() => [
-    { name: 'AI Coding', icon: <Code2 size={20} color="#8b5cf6" /> },
-    { name: 'AI Agents', icon: <Bot size={20} color="#0891b2" /> },
-    { name: 'Frontier Models', icon: <Sparkles size={20} color="#059669" /> },
-    { name: 'AI Productivity', icon: <Zap size={20} color="#d97706" /> },
-    { name: 'AI Design & UI', icon: <Palette size={20} color="#ec4899" /> },
-    { name: 'AI Video & Motion', icon: <Video size={20} color="#3b82f6" /> },
-    { name: 'AI Audio & Music', icon: <Music size={20} color="#10b981" /> },
-    { name: 'Developer Tools', icon: <Wrench size={20} color="#6366f1" /> },
-  ], []);
-
-  const [matrixSlots, setMatrixSlots] = useState(() => FEATURED_CATEGORIES.slice(0, 4));
-  const [isMatrixPaused, setIsMatrixPaused] = useState(false);
-
-  useEffect(() => {
-    if (isMatrixPaused || FEATURED_CATEGORIES.length < 4) return;
-
-    const interval = setInterval(() => {
-      const slotToSwap = Math.floor(Math.random() * 4);
-
-      setMatrixSlots((currentSlots) => {
-        const currentNames = new Set(currentSlots.map((s) => s.name));
-        const available = FEATURED_CATEGORIES.filter((c) => !currentNames.has(c.name));
-        if (available.length === 0) return currentSlots;
-
-        const nextCat = available[Math.floor(Math.random() * available.length)];
-        const nextSlots = [...currentSlots];
-        nextSlots[slotToSwap] = nextCat;
-        return nextSlots;
-      });
-    }, 2800);
-
-    return () => clearInterval(interval);
-  }, [isMatrixPaused, FEATURED_CATEGORIES]);
+  const topCategories = useMemo(() => {
+    return [...categories]
+      .sort((a, b) => (counts[b] || 0) - (counts[a] || 0))
+      .slice(0, 4);
+  }, [categories, counts]);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -76,56 +45,21 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
   return (
     <>
       <style>{`
-        .categories-hero-card {
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 3rem 2.5rem;
-          margin-bottom: 2.5rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-          position: relative;
-          overflow: hidden;
-        }
-        [data-theme='dark'] .categories-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-        }
-
         .categories-hero-grid {
           display: grid;
           grid-template-columns: 1fr;
-          gap: 2.5rem;
+          gap: 2.25rem;
           align-items: center;
         }
         @media (min-width: 900px) {
-          .categories-hero-grid { grid-template-columns: 1.15fr 0.85fr; }
-        }
-
-        .categories-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 0.85rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .categories-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
+          .categories-hero-grid {
+            grid-template-columns: 1.1fr 0.9fr;
+          }
         }
 
         .categories-hero-heading {
           font-size: 2.4rem;
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
@@ -137,18 +71,17 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
           line-height: 1.6;
           color: var(--text-secondary);
           margin: 0 0 1.5rem 0;
-          max-width: 500px;
+          max-width: 520px;
         }
 
         .categories-search-bar {
           width: 100%;
-          padding: 10px 14px 10px 40px;
+          padding: 11px 14px 11px 40px;
           font-size: 0.9rem;
           border-radius: 12px;
           border: var(--border-width, 1px) solid var(--border-subtle);
           background: var(--bg-secondary);
           color: var(--text-primary);
-          outline: none;
           transition: border-color 150ms ease, box-shadow 150ms ease;
         }
         .categories-search-bar:focus {
@@ -156,62 +89,82 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
           box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15);
         }
 
-        .cat-card:hover {
-          border-color: var(--accent-primary) !important;
-          transform: translateY(-2px);
-          box-shadow: var(--shadow-hover);
-        }
-
-        .cat-hero-matrix {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          grid-template-rows: repeat(2, 1fr);
-          position: relative;
+        .cat-featured-wrap {
           width: 100%;
-          max-width: 380px;
+          max-width: 460px;
           margin: 0 auto;
         }
 
-        .cat-matrix-cell {
-          height: 110px;
+        .cat-featured-label {
           display: flex;
-          flex-direction: column;
           align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 1rem;
-          text-decoration: none;
-          cursor: pointer;
+          justify-content: space-between;
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: var(--text-secondary);
+          letter-spacing: 0.02em;
+          margin-bottom: 10px;
         }
-        .cat-cell-top-left { border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
-        .cat-cell-top-right { border-bottom: 1px solid var(--border-subtle); }
-        .cat-cell-bot-left { border-right: 1px solid var(--border-subtle); }
 
-        .cat-crosshair {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          color: var(--border-subtle);
-          font-size: 16px;
-          font-weight: 300;
-          font-family: monospace;
-          pointer-events: none;
-          z-index: 5;
-          user-select: none;
+        .cat-featured-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        @media (max-width: 440px) {
+          .cat-featured-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .cat-featured-slot {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 14px;
+          border-radius: 14px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
+          text-decoration: none;
+          color: var(--text-primary);
+          transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+        }
+
+        .cat-featured-slot:hover {
+          border-color: var(--accent-primary);
+          background: var(--bg-card);
+          transform: translateY(-1px);
+        }
+
+        .cat-featured-slot:focus-visible {
+          outline: 2px solid var(--accent-primary);
+          outline-offset: 2px;
+        }
+
+        [data-theme='dark'] .cat-featured-slot {
+          background: rgba(255, 255, 255, 0.035);
+          border-color: rgba(167, 139, 250, 0.18);
+        }
+
+        [data-theme='dark'] .cat-featured-slot:hover {
+          background: rgba(139, 92, 246, 0.1);
+          border-color: rgba(167, 139, 250, 0.45);
+        }
+
+        .cat-card:hover {
+          border-color: var(--accent-primary);
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-hover);
         }
       `}</style>
 
       <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '4rem' }}>
-        {/* Animated Categories Hero Card Banner */}
-        <div className="categories-hero-card">
+        {/* Categories Hero Banner (Aligned with Tools & Providers) */}
+        <div className="page-hero-card">
           <div className="categories-hero-grid">
-            {/* Left Column: Badge, Headline, Subtitle, CTAs, Search */}
+            {/* Left Column: Headline, Subtitle, CTAs, Search */}
             <div>
-              <div className="categories-pill-badge">
-                <span>+ AI Categories</span>
-              </div>
-
               <h1 className="categories-hero-heading">
                 Find the right AI tool
                 <br />
@@ -223,7 +176,7 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
               </p>
 
               {/* Action CTAs */}
-              <div className="banner-cta-group" style={{ marginBottom: '1.5rem' }}>
+              <div className="banner-cta-group" style={{ marginBottom: '1.75rem' }}>
                 <button
                   onClick={() => {
                     const gridEl = document.getElementById('categories-grid');
@@ -239,6 +192,7 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '6px',
+                    cursor: 'pointer',
                     minWidth: '175px',
                   }}
                 >
@@ -264,76 +218,80 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
               </div>
 
               {/* Search Box */}
-              <div style={{ position: 'relative', maxWidth: '480px', width: '100%' }}>
-                <Search size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+              <div style={{ position: 'relative', width: '100%', maxWidth: '480px' }}>
+                <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
+                  aria-label="Search AI categories"
                   placeholder={`Search ${categories.length} categories...`}
                   className="categories-search-bar"
                 />
                 {search && (
-                  <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                    <X size={15} />
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search"
+                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  >
+                    <X size={15} aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Right Column: Animated Crosshair 2x2 Category Grid with Superhuman Live Rotation */}
-            <div
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              onMouseEnter={() => setIsMatrixPaused(true)}
-              onMouseLeave={() => setIsMatrixPaused(false)}
-            >
-              <div className="cat-hero-matrix">
-                {matrixSlots.map((item, idx) => {
-                  const cellClasses = ['cat-cell-top-left', 'cat-cell-top-right', 'cat-cell-bot-left', ''];
-                  const cellClass = cellClasses[idx];
-                  const toolCount = counts[item.name] || 0;
-
-                  return (
-                    <Link
-                      key={idx}
-                      href={`/category/${slugifyCategory(item.name)}`}
-                      className={`cat-matrix-cell ${cellClass}`}
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={item.name}
-                          initial={{ opacity: 0, y: 6, scale: 0.94 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -6, scale: 0.94 }}
-                          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                        >
-                          <div style={{
-                            width: '44px',
-                            height: '44px',
-                            borderRadius: '12px',
-                            background: 'var(--bg-secondary)',
-                            border: '1px solid var(--border-subtle)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
-                            flexShrink: 0,
-                          }}>
-                            {item.icon}
-                          </div>
-                          <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '130px' }}>
-                            {item.name}
-                          </span>
-                        </motion.div>
-                      </AnimatePresence>
-                    </Link>
-                  );
-                })}
-
-                {/* Center Crosshair */}
-                <div className="cat-crosshair">+</div>
+            {/* Right Column: Static 2x2 Top Categories Grid */}
+            <div className="cat-featured-wrap">
+              <div className="cat-featured-label">
+                <span>Top Categories</span>
+              </div>
+              <div className="cat-featured-grid">
+                {topCategories.map((cat) => (
+                  <Link
+                    key={cat}
+                    href={`/category/${slugifyCategory(cat)}`}
+                    className="cat-featured-slot"
+                  >
+                    <div style={{
+                      width: '38px',
+                      height: '38px',
+                      borderRadius: '10px',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--accent-primary)',
+                      flexShrink: 0,
+                    }}>
+                      <CategoryIcon category={cat} size={18} />
+                    </div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        fontSize: '0.875rem',
+                        fontWeight: 500,
+                        color: 'var(--text-primary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        lineHeight: 1.3,
+                      }}>
+                        {cat.replace(/^AI\s+/, '')}
+                      </div>
+                      <div style={{
+                        fontSize: '0.75rem',
+                        color: 'var(--text-secondary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        lineHeight: 1.3,
+                      }}>
+                        {(counts[cat] || 0).toLocaleString()} tools
+                      </div>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
@@ -343,9 +301,9 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
         {!search.trim() && (
           <div id="categories-grid" style={{ marginBottom: '2rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '8px' }}>
-              <div className="categories-pill-badge" style={{ marginBottom: 0 }}>
-                <span>+ Browse Categories</span>
-              </div>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Browse Categories
+              </h2>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 {categories.length} categories available
               </span>
@@ -428,8 +386,8 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
                 box-shadow: var(--shadow-card);
               }
               .cat-marquee-card:hover {
-                border-color: var(--accent-primary) !important;
-                box-shadow: var(--shadow-hover) !important;
+                border-color: var(--accent-primary);
+                box-shadow: var(--shadow-hover);
                 transform: translateY(-2px);
               }
             `}</style>
@@ -438,7 +396,9 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
 
         {filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '4rem 2rem', background: 'var(--bg-secondary)', borderRadius: '12px', border: 'var(--border-width, 1px) solid var(--border-subtle)' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>
+            <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--text-secondary)' }}>
+              <Search size={22} aria-hidden="true" />
+            </div>
             <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>No categories found</h3>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Try adjusting your search query.</p>
           </div>
@@ -463,7 +423,7 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
                     <CategoryIcon category={cat} size={24} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                    <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2, marginBottom: '4px' }}>
+                    <h3 style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2, marginBottom: '4px' }}>
                       {cat.replace('AI ', '')}
                     </h3>
                     {CATEGORY_SHORT_DESCRIPTIONS[cat] && (
@@ -478,7 +438,7 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
                     <div style={{ marginTop: 'auto', paddingTop: '6px' }}>
                       <span style={{
                         display: 'inline-block',
-                        fontSize: '0.7rem',
+                        fontSize: '0.75rem',
                         fontWeight: 600,
                         color: 'var(--text-secondary)',
                         border: 'var(--border-width, 1px) solid var(--border-subtle)',

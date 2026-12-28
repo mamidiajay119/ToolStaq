@@ -22,16 +22,26 @@ function FilterDropdown({ title, badgeCount, children }: { title: string, badgeC
     function handle(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
     document.addEventListener('mousedown', handle);
-    return () => document.removeEventListener('mousedown', handle);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handle);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="btn-secondary"
-        style={{ padding: '5px 12px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className="btn-secondary filter-dropdown-trigger"
+        style={{ padding: '8px 14px', minHeight: '38px', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '6px' }}
       >
         {title}
         {badgeCount > 0 && (
@@ -42,7 +52,7 @@ function FilterDropdown({ title, badgeCount, children }: { title: string, badgeC
             {badgeCount}
           </span>
         )}
-        {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+        {open ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
       </button>
       {open && (
         <div style={{
@@ -151,46 +161,6 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
       <style>{`
         .hide-scroll::-webkit-scrollbar { display: none; }
         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
-        .hero-search-input::placeholder {
-          color: rgba(255, 255, 255, 0.7) !important;
-        }
-        .hero-search-input:focus {
-          background: rgba(255, 255, 255, 0.15) !important;
-          border-color: rgba(255, 255, 255, 0.4) !important;
-        }
-        .hero-tag-btn:hover {
-          background: rgba(255, 255, 255, 0.22) !important;
-        }
-        [data-theme='dark'] .hero-search-input {
-          background: rgba(255, 255, 255, 0.04) !important;
-          border-color: rgba(255, 255, 255, 0.1) !important;
-          color: var(--text-primary) !important;
-        }
-        [data-theme='dark'] .hero-search-input::placeholder {
-          color: var(--text-muted) !important;
-        }
-        [data-theme='dark'] .hero-search-input:focus {
-          background: rgba(255, 255, 255, 0.07) !important;
-          border-color: rgba(255, 255, 255, 0.2) !important;
-        }
-        [data-theme='dark'] .hero-tag-btn {
-          background: rgba(255, 255, 255, 0.05) !important;
-          border-color: rgba(255, 255, 255, 0.08) !important;
-          color: var(--text-secondary) !important;
-        }
-        [data-theme='dark'] .hero-tag-btn:hover {
-          background: rgba(255, 255, 255, 0.08) !important;
-          color: var(--text-primary) !important;
-        }
-        [data-theme='dark'] .hero-stats-row {
-          border-top-color: rgba(255, 255, 255, 0.06) !important;
-        }
-        [data-theme='dark'] .hero-stats-row span:first-child {
-          color: var(--text-primary) !important;
-        }
-        [data-theme='dark'] .hero-stats-row span:last-child {
-          color: var(--text-secondary) !important;
-        }
         .category-pills-row {
           display: flex;
           align-items: center;
@@ -211,9 +181,10 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 3px 12px;
+          min-height: 36px;
+          padding: 6px 14px;
           border-radius: 99px;
-          font-size: 0.72rem;
+          font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
@@ -222,6 +193,12 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           border: 1px solid rgba(0, 0, 0, 0.09);
           box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
           color: #3f3f46;
+        }
+        @media (pointer: coarse) {
+          .category-pill-btn,
+          .filter-dropdown-trigger {
+            min-height: 44px;
+          }
         }
 
         .category-pill-btn:hover {
@@ -272,9 +249,9 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
         {recommendedTools.length > 0 && !search.trim() && (
           <div style={{ marginBottom: '2rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '8px' }}>
-              <div className="monochrome-pill-badge-sm" style={{ marginBottom: 0 }}>
-                <span>+ Top Picks</span>
-              </div>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Top Picks
+              </h2>
             </div>
 
             <div className="top-picks-marquee-container">
@@ -426,12 +403,12 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           box-shadow: var(--shadow-card);
         }
         [data-theme='dark'] .top-picks-marquee-capsule {
-          background: rgba(255, 255, 255, 0.03) !important;
-          border-color: rgba(255, 255, 255, 0.08) !important;
+          background: rgba(255, 255, 255, 0.03);
+          border-color: rgba(255, 255, 255, 0.08);
         }
         .top-picks-marquee-capsule:hover {
-          border-color: var(--accent-primary) !important;
-          box-shadow: var(--shadow-hover) !important;
+          border-color: var(--accent-primary);
+          box-shadow: var(--shadow-hover);
           transform: translateY(-2px);
         }
       `}</style>
@@ -440,36 +417,76 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
       {activeNonCategoryCount > 0 && (
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
           {selectedPricing.map((p) => (
-            <span key={p} onClick={() => toggleArr(selectedPricing, p, setSelectedPricing)} style={{ cursor: 'pointer' }} className="monochrome-pill-badge-sm">
-              {p} <X size={12} />
-            </span>
+            <button
+              key={p}
+              type="button"
+              onClick={() => toggleArr(selectedPricing, p, setSelectedPricing)}
+              aria-label={`Remove ${p} pricing filter`}
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              {p} <X size={12} aria-hidden="true" />
+            </button>
           ))}
           {selectedComplexity.map((c) => (
-            <span key={c} onClick={() => toggleArr(selectedComplexity, c, setSelectedComplexity)} style={{ cursor: 'pointer' }} className="monochrome-pill-badge-sm">
-              {c} <X size={12} />
-            </span>
+            <button
+              key={c}
+              type="button"
+              onClick={() => toggleArr(selectedComplexity, c, setSelectedComplexity)}
+              aria-label={`Remove ${c} complexity filter`}
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              {c} <X size={12} aria-hidden="true" />
+            </button>
           ))}
           {selectedDeployment.map((d) => (
-            <span key={d} onClick={() => toggleArr(selectedDeployment, d, setSelectedDeployment)} style={{ cursor: 'pointer' }} className="monochrome-pill-badge-sm">
-              {d} <X size={12} />
-            </span>
+            <button
+              key={d}
+              type="button"
+              onClick={() => toggleArr(selectedDeployment, d, setSelectedDeployment)}
+              aria-label={`Remove ${d} deployment filter`}
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              {d} <X size={12} aria-hidden="true" />
+            </button>
           ))}
           {freeTrialOnly && (
-            <span onClick={() => setFreeTrialOnly(false)} style={{ cursor: 'pointer' }} className="monochrome-pill-badge-sm">
-              Free Trial <X size={12} />
-            </span>
+            <button
+              type="button"
+              onClick={() => setFreeTrialOnly(false)}
+              aria-label="Remove Free Trial filter"
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              Free Trial <X size={12} aria-hidden="true" />
+            </button>
           )}
           {apiOnly && (
-            <span onClick={() => setApiOnly(false)} style={{ cursor: 'pointer' }} className="monochrome-pill-badge-sm">
-              Has API <X size={12} />
-            </span>
+            <button
+              type="button"
+              onClick={() => setApiOnly(false)}
+              aria-label="Remove Has API filter"
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              Has API <X size={12} aria-hidden="true" />
+            </button>
           )}
           {openSourceOnly && (
-            <span onClick={() => setOpenSourceOnly(false)} style={{ cursor: 'pointer' }} className="monochrome-pill-badge-sm">
-              Open Source <X size={12} />
-            </span>
+            <button
+              type="button"
+              onClick={() => setOpenSourceOnly(false)}
+              aria-label="Remove Open Source filter"
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              Open Source <X size={12} aria-hidden="true" />
+            </button>
           )}
           <button
+            type="button"
             onClick={() => {
               setSelectedPricing([]);
               setSelectedComplexity([]);
@@ -479,7 +496,7 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
               setOpenSourceOnly(false);
             }}
             style={{
-              background: 'none', border: 'none', color: 'var(--accent-primary)',
+              background: 'none', border: 'none', color: 'var(--accent-text)',
               fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline',
               padding: '2px 6px',
             }}
