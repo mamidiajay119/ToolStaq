@@ -5,10 +5,8 @@ import { fetchLiveModelsByProvider } from '@/lib/openrouter';
 import ProviderDetailClient from './ProviderDetailClient';
 import { getAbsoluteUrl, getOgImageUrl } from '@/lib/siteConfig';
 
-export async function generateStaticParams() {
-  const providers = await getAllProviders();
-  return providers.map((p) => ({ slug: p.slug }));
-}
+// Render dynamically so live OpenRouter model families and pricing stay up to date.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
