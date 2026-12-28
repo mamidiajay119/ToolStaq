@@ -41,6 +41,16 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare / opennext
+.open-next
+.wrangler
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local scripts & spreadsheets (not required for app build/runtime)
+/scripts/
+*.xlsx
+*.xls
+
