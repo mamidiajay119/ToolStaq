@@ -16,8 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
-// ISR: re-render after 24h. /api/cron/refresh-news calls revalidatePath('/news') at midnight UTC.
-export const revalidate = 86400;
+// Render dynamically on request so daily refreshed news in Supabase is always current.
+export const dynamic = 'force-dynamic';
 
 export interface NewsArticle {
   id: string;
