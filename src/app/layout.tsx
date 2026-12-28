@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Geist, Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/react';
 import './globals.css';
 import Header from '@/components/layout/Header';
@@ -6,6 +7,20 @@ import Footer from '@/components/layout/Footer';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 import { siteConfig, getOgImageUrl } from '@/lib/siteConfig';
 import { PostHogProvider } from '@/components/providers/PostHogProvider';
+
+const geist = Geist({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-geist',
+  display: 'swap',
+});
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
 
 const defaultOgImage = getOgImageUrl({
   title: siteConfig.title,
@@ -76,7 +91,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t===
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={`${geist.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         {/* Theme detection: server renders type="text/javascript" so browser executes it
             during HTML parsing (before first paint). On client hydration it becomes
@@ -87,15 +102,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body>
         <PostHogProvider>
           <ScrollToTop />
           <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+            <a href="#main-content" className="skip-to-content">
+              Skip to main content
+            </a>
             <Header />
-            <main style={{ flex: '1 0 auto', paddingTop: '76px' }}>
+            <main id="main-content" tabIndex={-1} style={{ flex: '1 0 auto', paddingTop: '76px', outline: 'none' }}>
               {children}
             </main>
             <Footer />

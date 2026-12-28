@@ -119,9 +119,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
         }
         [data-theme='dark'] .single-category-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+          box-shadow: var(--shadow-card);
         }
 
         @media (max-width: 640px) {
@@ -144,27 +142,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         }
         .single-category-breadcrumb a:hover {
           color: var(--accent-primary);
-        }
-
-        .single-category-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 1.25rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .single-category-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
         }
 
         .single-category-header-row {
@@ -190,7 +167,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
         .single-category-hero-heading {
           font-size: 1.35rem;
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.2;
           letter-spacing: -0.025em;
           color: var(--text-primary);

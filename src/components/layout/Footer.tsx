@@ -47,10 +47,7 @@ export default function Footer() {
                 { label: 'News', href: '/news' },
                 { label: 'Submit Tool', href: '/submit' },
               ].map((link) => (
-                <Link key={link.href} href={link.href} style={{
-                  color: 'var(--text-muted)', fontSize: '0.875rem',
-                  transition: 'color 150ms ease',
-                }}>
+                <Link key={link.href} href={link.href} style={{ fontSize: '0.875rem' }}>
                   {link.label}
                 </Link>
               ))}
@@ -67,7 +64,7 @@ export default function Footer() {
                 <Link
                   key={cat}
                   href={`/category/${slugifyCategory(cat)}`}
-                  style={{ color: 'var(--text-muted)', fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  style={{ fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <span style={{ display: 'flex', alignItems: 'center' }}>
                     <CategoryIcon category={cat} size={14} />
@@ -91,10 +88,7 @@ export default function Footer() {
                 { label: 'Contact Us', href: '/contact' },
                 { label: 'Sitemap', href: '/html-sitemap' },
               ].map((link) => (
-                <Link key={link.href} href={link.href} style={{
-                  color: 'var(--text-muted)', fontSize: '0.875rem',
-                  transition: 'color 150ms ease',
-                }}>
+                <Link key={link.href} href={link.href} style={{ fontSize: '0.875rem' }}>
                   {link.label}
                 </Link>
               ))}

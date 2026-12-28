@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Search, X, Calendar, Clock, Eye, TrendingUp, Flame, Sparkles, Bot, Code2, Globe, ShieldCheck, Newspaper, ChevronRight, Plus } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { motion } from 'motion/react';
+import { Search, X, Calendar, Clock, Eye, TrendingUp, Flame, Sparkles, Bot, Code2, Globe, ShieldCheck, Newspaper, ChevronRight } from 'lucide-react';
 import type { NewsArticle } from './page';
 import NewsletterForm from '@/components/news/NewsletterForm';
 
@@ -93,97 +93,11 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
   const [activeCategory, setActiveCategory] = useState('All');
   const [visibleCount, setVisibleCount] = useState(8);
 
-  const slotIndexRef = useRef(0);
-  const articlePoolIndexRef = useRef(0);
-
-  // Helper: Get initial 4 slots ensuring 4 unique categories if available
-  const initialSlots = useMemo(() => {
-    const categoriesSeen = new Set<string>();
-    const slots: NewsArticle[] = [];
-
-    // First pass: pick 1 article per distinct category
-    for (const art of newsArticles) {
-      if (!categoriesSeen.has(art.category)) {
-        categoriesSeen.add(art.category);
-        slots.push(art);
-        if (slots.length === 4) break;
-      }
-    }
-
-    // Second pass: if fewer than 4 unique categories exist, fill remaining with unique articles
-    if (slots.length < 4) {
-      const slotIds = new Set(slots.map((s) => s.id));
-      for (const art of newsArticles) {
-        if (!slotIds.has(art.id)) {
-          slots.push(art);
-          slotIds.add(art.id);
-          if (slots.length === 4) break;
-        }
-      }
-    }
-
-    return slots;
+  const marqueeArticles = useMemo(() => {
+    const pool = newsArticles.slice(0, 10);
+    if (pool.length === 0) return [];
+    return [...pool, ...pool];
   }, [newsArticles]);
-
-  // 4 visible slots in 2x2 news matrix with Superhuman live Round Robin rotation
-  const [newsSlots, setNewsSlots] = useState<NewsArticle[]>(initialSlots);
-  const [isNewsPaused, setIsNewsPaused] = useState(false);
-
-  useEffect(() => {
-    setNewsSlots(initialSlots);
-  }, [initialSlots]);
-
-  useEffect(() => {
-    if (isNewsPaused || newsArticles.length < 4) return;
-
-    const interval = setInterval(() => {
-      setNewsSlots((currentSlots) => {
-        const slotToSwap = slotIndexRef.current % 4;
-        const currentIds = new Set(currentSlots.map((s) => s.id));
-
-        // Categories present in the OTHER 3 slots that are NOT being swapped
-        const otherCategories = new Set(
-          currentSlots.filter((_, idx) => idx !== slotToSwap).map((s) => s.category)
-        );
-
-        // Find candidate article that isn't in currentSlots AND introduces a unique category if possible
-        let nextArticle: NewsArticle | undefined;
-
-        // Try to find candidate with a unique category not present in other 3 slots
-        for (let i = 0; i < newsArticles.length; i++) {
-          const candidateIdx = (articlePoolIndexRef.current + i) % newsArticles.length;
-          const candidate = newsArticles[candidateIdx];
-          if (!currentIds.has(candidate.id) && !otherCategories.has(candidate.category)) {
-            nextArticle = candidate;
-            articlePoolIndexRef.current = (candidateIdx + 1) % newsArticles.length;
-            break;
-          }
-        }
-
-        // Fallback: any candidate article not currently visible
-        if (!nextArticle) {
-          for (let i = 0; i < newsArticles.length; i++) {
-            const candidateIdx = (articlePoolIndexRef.current + i) % newsArticles.length;
-            const candidate = newsArticles[candidateIdx];
-            if (!currentIds.has(candidate.id)) {
-              nextArticle = candidate;
-              articlePoolIndexRef.current = (candidateIdx + 1) % newsArticles.length;
-              break;
-            }
-          }
-        }
-
-        if (!nextArticle) return currentSlots;
-
-        const nextSlots = [...currentSlots];
-        nextSlots[slotToSwap] = nextArticle;
-        slotIndexRef.current = (slotIndexRef.current + 1) % 4;
-        return nextSlots;
-      });
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isNewsPaused, newsArticles]);
 
   const isFiltering = search.trim() !== '' || activeCategory !== 'All';
 
@@ -230,57 +144,20 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           color: #a1a1aa;
         }
 
-        /* ── News Hero Card Banner (Matching Tools Banner) ── */
-        .news-hero-card {
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 3rem 2.5rem;
-          margin-bottom: 2.5rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-          position: relative;
-          overflow: hidden;
-        }
-        [data-theme='dark'] .news-hero-card {
-          background: linear-gradient(135deg, #130f24 0%, #1a1432 50%, #140f26 100%);
-          border: 1px solid rgba(139, 92, 246, 0.25);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-        }
-
+        /* ── News Hero Layout & Lead Story Card ── */
         .news-hero-grid {
           display: grid;
           grid-template-columns: 1fr;
-          gap: 2.5rem;
+          gap: 2.25rem;
           align-items: center;
         }
         @media (min-width: 900px) {
           .news-hero-grid { grid-template-columns: 1.15fr 0.85fr; }
         }
 
-        .news-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 0.85rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .news-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
-        }
-
         .news-hero-heading {
           font-size: 2.4rem;
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
@@ -303,7 +180,6 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           border: var(--border-width, 1px) solid var(--border-subtle);
           background: var(--bg-secondary);
           color: var(--text-primary);
-          outline: none;
           transition: border-color 150ms ease, box-shadow 150ms ease;
         }
         .news-search-bar:focus {
@@ -311,43 +187,71 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15);
         }
 
-        .news-hero-matrix {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          grid-template-rows: repeat(2, 1fr);
+        .news-vertical-marquee {
           position: relative;
+          height: 276px;
+          overflow: hidden;
           width: 100%;
-          max-width: 380px;
-          margin: 0 auto;
+          mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
+          -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
         }
 
-        .news-matrix-cell {
-          height: 110px;
+        .news-vertical-track {
           display: flex;
           flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 1rem;
-          text-decoration: none;
-          cursor: pointer;
+          gap: 10px;
+          animation: newsMarqueeUp 34s linear infinite;
+          will-change: transform;
         }
-        .cell-top-left { border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
-        .cell-top-right { border-bottom: 1px solid var(--border-subtle); }
-        .cell-bot-left { border-right: 1px solid var(--border-subtle); }
 
-        .news-crosshair {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          color: var(--border-subtle);
-          font-size: 16px;
-          font-weight: 300;
-          font-family: monospace;
-          pointer-events: none;
-          z-index: 5;
-          user-select: none;
+        .news-vertical-marquee:hover .news-vertical-track,
+        .news-vertical-marquee:focus-within .news-vertical-track {
+          animation-play-state: paused;
+        }
+
+        @keyframes newsMarqueeUp {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(-50%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .news-vertical-marquee {
+            overflow-y: auto;
+            mask-image: none;
+            -webkit-mask-image: none;
+          }
+          .news-vertical-track {
+            animation: none;
+          }
+        }
+
+        .news-marquee-title-card {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          padding: 12px 14px;
+          border-radius: 14px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
+          text-decoration: none;
+          color: var(--text-primary);
+          transition: border-color 150ms ease, background 150ms ease;
+        }
+        .news-marquee-title-card:hover {
+          border-color: var(--accent-primary);
+          background: var(--bg-card);
+        }
+        .news-marquee-title-card:focus-visible {
+          outline: 2px solid var(--accent-primary);
+          outline-offset: 2px;
+        }
+        [data-theme='dark'] .news-marquee-title-card {
+          background: rgba(255, 255, 255, 0.035);
+          border-color: rgba(167, 139, 250, 0.18);
+        }
+        [data-theme='dark'] .news-marquee-title-card:hover {
+          background: rgba(139, 92, 246, 0.1);
+          border-color: rgba(167, 139, 250, 0.45);
         }
 
         /* ── Centered Category Pills Bar ── */
@@ -374,7 +278,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           align-items: center;
           padding: 2px 9px;
           border-radius: 99px;
-          font-size: 0.65rem;
+          font-size: 0.75rem;
           font-weight: 500;
           letter-spacing: -0.01em;
           background: rgba(0, 0, 0, 0.04);
@@ -391,9 +295,9 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 3px 12px;
+          padding: 4px 12px;
           border-radius: 99px;
-          font-size: 0.72rem;
+          font-size: 0.75rem;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
@@ -454,7 +358,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
         }
         .top-card:hover {
           transform: translateY(-3px);
-          border-color: rgba(139,92,246,0.4) !important;
+          border-color: rgba(139,92,246,0.4);
           box-shadow: var(--shadow-hover);
         }
         .top-card-body { padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; gap: 8px; flex: 1; }
@@ -482,7 +386,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
         }
         .news-card:hover {
           transform: translateY(-2px);
-          border-color: rgba(139,92,246,0.35) !important;
+          border-color: rgba(139,92,246,0.35);
           box-shadow: var(--shadow-hover);
         }
 
@@ -496,15 +400,11 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
       `}</style>
 
       <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '4rem' }}>
-        {/* Animated News Hero Card Banner (Matching Tools Hero Banner) */}
-        <div className="news-hero-card">
+        {/* News Hero Card Banner */}
+        <div className="page-hero-card">
           <div className="news-hero-grid">
-            {/* Left Column: Badge, Headline, Subtitle, CTAs, Search */}
+            {/* Left Column: Headline, Subtitle, CTAs, Search */}
             <div>
-              <div className="news-pill-badge">
-                <span>AI Intel</span>
-              </div>
-
               <h1 className="news-hero-heading">
                 The signal is real.<br />AI news, simplified.
               </h1>
@@ -556,90 +456,85 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
 
               {/* Search Box */}
               <div style={{ position: 'relative', maxWidth: '480px', width: '100%' }}>
-                <Search size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setVisibleCount(8); }}
+                  aria-label="Search AI news"
                   placeholder="Search AI news, models, companies..."
                   className="news-search-bar"
                 />
                 {search && (
-                  <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                    <X size={15} />
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearch('')}
+                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  >
+                    <X size={15} aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Right Column: 2x2 Matrix with Superhuman Live Rotation */}
-            <div
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              onMouseEnter={() => setIsNewsPaused(true)}
-              onMouseLeave={() => setIsNewsPaused(false)}
-            >
-              <div className="news-hero-matrix">
-                {newsSlots.map((article, idx) => {
-                  const cellClasses = ['cell-top-left', 'cell-top-right', 'cell-bot-left', ''];
-                  const cellClass = cellClasses[idx];
-                  const IconComponent = CATEGORY_ICONS[article.category] || Newspaper;
-
-                  return (
-                    <a
-                      key={idx}
-                      href={article.url || `/news/${article.slug}`}
-                      target={article.url ? '_blank' : undefined}
-                      rel={article.url ? 'noopener noreferrer' : undefined}
-                      className={`news-matrix-cell ${cellClass}`}
-                      onClick={() => trackView(article.slug)}
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={article.id}
-                          initial={{ opacity: 0, y: 6, scale: 0.94 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -6, scale: 0.94 }}
-                          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', width: '100%', height: '100%', padding: '10px' }}
-                        >
-                          <div style={{
-                            width: '44px',
-                            height: '44px',
-                            minWidth: '44px',
-                            minHeight: '44px',
-                            aspectRatio: '1',
-                            borderRadius: '12px',
-                            background: 'var(--bg-secondary)',
-                            border: '1px solid var(--border-subtle)',
-                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: 'var(--accent-primary)',
-                            flexShrink: 0,
-                          }}>
-                            <IconComponent size={21} strokeWidth={2.2} />
-                          </div>
+            {/* Right Column: Upward-Flowing News Title Card Marquee */}
+            {marqueeArticles.length > 0 && (
+              <div className="news-vertical-marquee" aria-label="Latest AI headlines">
+                <div className="news-vertical-track">
+                  {marqueeArticles.map((article, idx) => {
+                    const IconComponent = CATEGORY_ICONS[article.category] || Newspaper;
+                    return (
+                      <a
+                        key={`${article.id}-${idx}`}
+                        href={article.url || `/news/${article.slug}`}
+                        target={article.url ? '_blank' : undefined}
+                        rel={article.url ? 'noopener noreferrer' : undefined}
+                        className="news-marquee-title-card"
+                        onClick={() => trackView(article.slug)}
+                      >
+                        <div style={{
+                          width: '34px',
+                          height: '34px',
+                          borderRadius: '9px',
+                          background: 'var(--bg-card)',
+                          border: '1px solid var(--border-subtle)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: 'var(--accent-primary)',
+                          flexShrink: 0,
+                          marginTop: '2px',
+                        }}>
+                          <IconComponent size={16} />
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
                           <span style={{
-                            fontSize: '0.85rem',
-                            fontWeight: 650,
+                            fontSize: '0.86rem',
+                            fontWeight: 600,
+                            lineHeight: 1.35,
                             color: 'var(--text-primary)',
-                            letterSpacing: '-0.02em',
-                            textAlign: 'center',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
                           }}>
-                            {article.category}
+                            {article.title}
                           </span>
-                        </motion.div>
-                      </AnimatePresence>
-                    </a>
-                  );
-                })}
-
-                {/* Center Crosshair */}
-                <div className="news-crosshair">+</div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                            <span>{article.category}</span>
+                            <span aria-hidden="true">·</span>
+                            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {article.source}
+                            </span>
+                          </div>
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -652,9 +547,9 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
               transition={{ duration: 0.2 }}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}
             >
-              <div className="news-pill-badge" style={{ marginBottom: 0 }}>
-                <span>Top Stories</span>
-              </div>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Top Stories
+              </h2>
             </motion.div>
 
             {/* Stagger container: each card cascades in fast */}
@@ -690,21 +585,21 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                       <span className="mono-badge">
                         {article.category}
                       </span>
-                      <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{article.source}</span>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{article.source}</span>
                     </div>
                     <h3 style={{ fontSize: '0.975rem', fontWeight: 600, color: 'var(--text-primary)', lineHeight: 1.4, margin: 0, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {article.title}
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: 'auto', paddingTop: '6px', flexWrap: 'wrap' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                        <Calendar size={11} /> {article.date}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        <Calendar size={12} /> {article.date}
                       </span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                        <Clock size={11} /> {article.readTime}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        <Clock size={12} /> {article.readTime}
                       </span>
                       {article.view_count > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.7rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
-                          <Eye size={11} /> {article.view_count.toLocaleString()} reads
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--accent-text)', fontWeight: 600 }}>
+                          <Eye size={12} /> {article.view_count.toLocaleString()} reads
                         </span>
                       )}
                     </div>
@@ -738,9 +633,9 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
         ) : (
           <>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '8px' }}>
-              <div className="news-pill-badge" style={{ marginBottom: 0 }}>
-                <span>{isFiltering ? `${filtered.length} Result${filtered.length !== 1 ? 's' : ''}` : 'All Articles'}</span>
-              </div>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                {isFiltering ? `${filtered.length} Result${filtered.length !== 1 ? 's' : ''}` : 'All Articles'}
+              </h2>
               {isFiltering && (
                 <button
                   onClick={() => { setSearch(''); setActiveCategory('All'); setVisibleCount(8); }}
@@ -767,7 +662,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                       <span className="mono-badge">
                         {article.category}
                       </span>
-                      <span style={{ fontSize: '0.67rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {article.source}
                       </span>
                     </div>
@@ -778,15 +673,15 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                       {article.title}
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.67rem', color: 'var(--text-muted)' }}>
-                        <Calendar size={10} /> {article.date}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        <Calendar size={12} /> {article.date}
                       </span>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.67rem', color: 'var(--text-muted)' }}>
-                        <Clock size={10} /> {article.readTime}
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                        <Clock size={12} /> {article.readTime}
                       </span>
                       {article.view_count > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.67rem', color: 'var(--accent-primary)', fontWeight: 600 }}>
-                          <Eye size={10} /> {article.view_count.toLocaleString()}
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--accent-text)', fontWeight: 600 }}>
+                          <Eye size={12} /> {article.view_count.toLocaleString()}
                         </span>
                       )}
                     </div>

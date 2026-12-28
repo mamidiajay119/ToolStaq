@@ -22,17 +22,19 @@ export default function ThemeToggle() {
   };
 
   if (!mounted) {
-    return <div style={{ width: 32, height: 32 }} />;
+    return <div aria-hidden="true" style={{ width: 44, height: 44 }} />;
   }
 
   return (
     <button
+      type="button"
       onClick={toggle}
       className="btn-ghost"
-      style={{ padding: '8px' }}
-      aria-label="Toggle theme"
+      style={{ padding: '8px', minWidth: '44px', minHeight: '44px', justifyContent: 'center' }}
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+      {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
     </button>
   );
 }

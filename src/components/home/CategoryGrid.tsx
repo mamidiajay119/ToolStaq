@@ -30,9 +30,6 @@ export default function CategoryGrid({ categoryItems, totalCategories }: Categor
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.4, ease }}
       >
-        <div className="cal-hero-badge" style={{ marginBottom: '0.25rem' }}>
-          <span>+ Explore categories</span>
-        </div>
         <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
           Browse by AI Capability
         </h2>
@@ -77,7 +74,7 @@ export default function CategoryGrid({ categoryItems, totalCategories }: Categor
                 <CategoryIcon category={cat} size={22} />
               </div>
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2, marginBottom: '4px' }}>
+                <h3 style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2, marginBottom: '4px' }}>
                   {cat.replace('AI ', '')}
                 </h3>
                 {CATEGORY_SHORT_DESCRIPTIONS[cat] && (
@@ -91,7 +88,7 @@ export default function CategoryGrid({ categoryItems, totalCategories }: Categor
                 )}
                 <div style={{ marginTop: 'auto', paddingTop: '6px' }}>
                   <span style={{
-                    display: 'inline-block', fontSize: '0.7rem', fontWeight: 600,
+                    display: 'inline-block', fontSize: '0.75rem', fontWeight: 600,
                     color: 'var(--text-secondary)', border: '1px solid var(--border-subtle)',
                     borderRadius: '99px', padding: '2px 8px', background: 'var(--bg-primary)',
                   }}>

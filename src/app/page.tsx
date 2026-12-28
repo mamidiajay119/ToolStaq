@@ -1,9 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, Sparkles, TrendingUp, Star, ShieldCheck, Zap } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { getAllTools, getFeaturedTools, slugifyCategory, getAllCategories } from '@/lib/tools';
 import ToolCard from '@/components/tools/ToolCard';
-import HomeMarquee from '@/components/home/HomeMarquee';
-import RotatingBrandGrid from '@/components/home/RotatingBrandGrid';
 import HeroSection from '@/components/home/HeroSection';
 import CategoryGrid from '@/components/home/CategoryGrid';
 import type { Metadata } from 'next';
@@ -51,6 +49,15 @@ export default async function HomePage() {
     cat,
     slug: slugifyCategory(cat),
     count: categoryCounts[cat] || 0,
+  }));
+
+  const heroTools = allTools.map((t) => ({
+    slug: t.slug,
+    name: t.tool_name,
+    category: t.primary_category,
+    url: t.url,
+    icon: t.icon,
+    favicon_url: t.favicon_url ?? null,
   }));
 
   const websiteJsonLd = {
@@ -124,7 +131,7 @@ export default async function HomePage() {
           }
         }
 
-        .cal-cta-banner {
+        .cta-banner {
           background: var(--bg-card);
           border: 1px solid var(--border-subtle);
           border-radius: 24px;
@@ -134,14 +141,19 @@ export default async function HomePage() {
           overflow: hidden;
           box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
         }
-        [data-theme='dark'] .cal-cta-banner {
+        [data-theme='dark'] .cta-banner {
           box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
         }
       `}</style>
 
       <div>
-        {/* ── Full Hero Section (Cal.com inspired) ── */}
-        <HeroSection totalTools={totalTools} totalCategories={totalCategories} />
+        {/* ── Full Hero Section ── */}
+        <HeroSection
+          totalTools={totalTools}
+          totalCategories={totalCategories}
+          tools={heroTools}
+          quickCategories={categoryItems.slice(0, 6)}
+        />
 
         <div className="container-xl">
           {/* ── Category Grid ── */}
@@ -153,9 +165,6 @@ export default async function HomePage() {
           {/* ── Trending Tools Section ── */}
           <section style={{ marginBottom: '6.5rem' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '2.5rem', gap: '0.5rem' }}>
-              <div className="cal-hero-badge" style={{ marginBottom: '0.25rem' }}>
-                <span>+ Trending index</span>
-              </div>
               <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
                 Featured AI Breakthroughs
               </h2>
@@ -177,10 +186,7 @@ export default async function HomePage() {
           {/* ── 3 Core Search Dimensions (Tools, Categories, Providers) ── */}
           <section style={{ marginBottom: '6.5rem' }}>
             <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-              <div className="cal-hero-badge" style={{ marginBottom: '0.65rem' }}>
-                <span>+ Explore Dimensions</span>
-              </div>
-              <h2 style={{ fontSize: '1.85rem', fontWeight: 750, letterSpacing: '-0.035em', margin: 0 }}>
+              <h2 style={{ fontSize: '1.85rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0 }}>
                 Explore the AI Ecosystem Across 3 Dimensions
               </h2>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', marginTop: '6px', maxWidth: '600px', margin: '6px auto 0' }}>
@@ -193,7 +199,7 @@ export default async function HomePage() {
                 {
                   step: '01',
                   title: 'Search by Tools',
-                  desc: 'Discover 2,700+ verified AI software applications—from coding copilots and autonomous agents to voice synthesis and image generators.',
+                  desc: `Discover ${totalTools > 0 ? totalTools.toLocaleString() : '2,700'}+ verified AI software applications—from coding copilots and autonomous agents to voice synthesis and image generators.`,
                   href: '/tools',
                   cta: 'Explore tools',
                 },
@@ -216,7 +222,7 @@ export default async function HomePage() {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <div style={{
                       fontSize: '1.75rem',
-                      fontWeight: 800,
+                      fontWeight: 700,
                       color: 'var(--text-primary)',
                       letterSpacing: '-0.04em',
                       marginBottom: '1rem',
@@ -225,7 +231,7 @@ export default async function HomePage() {
                     }}>
                       {card.step}
                     </div>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '10px' }}>
+                    <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '10px' }}>
                       {card.title}
                     </h3>
                     <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: '0 0 1.5rem 0' }}>
@@ -256,11 +262,8 @@ export default async function HomePage() {
 
           {/* ── Submit Tool CTA Banner ── */}
           <section style={{ marginBottom: '6.5rem' }}>
-            <div className="cal-cta-banner">
-              <div className="cal-hero-badge" style={{ marginBottom: '0.85rem' }}>
-                <span>+ List your AI product</span>
-              </div>
-              <h2 style={{ fontSize: '1.85rem', fontWeight: 750, letterSpacing: '-0.035em', marginBottom: '0.75rem' }}>
+            <div className="cta-banner">
+              <h2 style={{ fontSize: '1.85rem', fontWeight: 500, letterSpacing: '-0.035em', marginBottom: '0.75rem' }}>
                 Building an AI tool? List it on <span className="brand-text">toolstaq</span>
               </h2>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '1.75rem', maxWidth: '520px', margin: '0 auto 1.75rem', lineHeight: 1.6 }}>

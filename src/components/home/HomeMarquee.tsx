@@ -41,6 +41,15 @@ export default function HomeMarquee({ tools }: HomeMarqueeProps) {
           0% { transform: translateX(0); }
           100% { transform: translateX(-50%); }
         }
+        .home-marquee-track:focus-within {
+          animation-play-state: paused;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .home-marquee-track {
+            animation: none;
+            overflow-x: auto;
+          }
+        }
         .home-marquee-capsule {
           display: flex;
           align-items: center;
@@ -57,12 +66,12 @@ export default function HomeMarquee({ tools }: HomeMarqueeProps) {
           box-shadow: var(--shadow-card);
         }
         [data-theme='dark'] .home-marquee-capsule {
-          background: rgba(255, 255, 255, 0.03) !important;
-          border-color: rgba(255, 255, 255, 0.08) !important;
+          background: rgba(255, 255, 255, 0.03);
+          border-color: rgba(255, 255, 255, 0.08);
         }
         .home-marquee-capsule:hover {
-          border-color: var(--accent-primary) !important;
-          box-shadow: var(--shadow-hover) !important;
+          border-color: var(--accent-primary);
+          box-shadow: var(--shadow-hover);
           transform: translateY(-2px);
         }
       `}</style>
@@ -86,11 +95,14 @@ export default function HomeMarquee({ tools }: HomeMarqueeProps) {
                 faviconSrc = '';
               }
             }
+            const isDuplicate = idx >= tools.length;
             return (
               <Link
                 key={`${tool.slug}-${idx}`}
                 href={`/tools/${tool.slug}`}
                 className="home-marquee-capsule"
+                aria-hidden={isDuplicate ? true : undefined}
+                tabIndex={isDuplicate ? -1 : undefined}
               >
                 {faviconSrc && (
                   <img
@@ -104,13 +116,13 @@ export default function HomeMarquee({ tools }: HomeMarqueeProps) {
                 )}
                 <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                   <span style={{
-                    fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)',
+                    fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)',
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                   }}>
                     {tool.tool_name}
                   </span>
                   <span style={{
-                    fontSize: '0.72rem', color: 'var(--text-muted)',
+                    fontSize: '0.75rem', color: 'var(--text-muted)',
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                   }}>
                     {tool.primary_category.replace('AI ', '')}

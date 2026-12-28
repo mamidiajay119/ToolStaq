@@ -60,34 +60,11 @@ export default function ContactPage() {
           transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
         }
         [data-theme='dark'] .contact-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+          box-shadow: var(--shadow-card);
         }
 
         @media (max-width: 640px) {
           .contact-hero-card { padding: 2.25rem 1.5rem; }
-        }
-
-        .contact-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 0.85rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .contact-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
         }
 
         .contact-monochrome-icon {
@@ -112,7 +89,7 @@ export default function ContactPage() {
 
         .contact-hero-heading {
           font-size: 2.2rem;
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
@@ -175,9 +152,6 @@ export default function ContactPage() {
         <div className="contact-hero-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: '280px' }}>
-              <div className="contact-pill-badge">
-                <span>+ Get In Touch</span>
-              </div>
 
               <h1 className="contact-hero-heading">
                 Contact &amp; Support
@@ -250,10 +224,12 @@ export default function ContactPage() {
                 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.25rem' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Your Name</label>
+                    <label htmlFor="contact-name" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Your Name</label>
                     <input
+                      id="contact-name"
                       type="text"
                       required
+                      autoComplete="name"
                       disabled={isLoading}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -263,10 +239,12 @@ export default function ContactPage() {
                   </div>
                   
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Your Email</label>
+                    <label htmlFor="contact-email" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Your Email</label>
                     <input
+                      id="contact-email"
                       type="email"
                       required
+                      autoComplete="email"
                       disabled={isLoading}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -277,8 +255,9 @@ export default function ContactPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Subject</label>
+                  <label htmlFor="contact-subject" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Subject</label>
                   <input
+                    id="contact-subject"
                     type="text"
                     required
                     disabled={isLoading}
@@ -290,8 +269,9 @@ export default function ContactPage() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Message</label>
+                  <label htmlFor="contact-message" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Message</label>
                   <textarea
+                    id="contact-message"
                     required
                     disabled={isLoading}
                     rows={6}
@@ -304,7 +284,10 @@ export default function ContactPage() {
                 </div>
 
                 {status && status.type === 'error' && (
-                  <div style={{
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',

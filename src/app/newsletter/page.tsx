@@ -22,9 +22,7 @@ export default function NewsletterPage() {
           overflow: hidden;
         }
         [data-theme='dark'] .newsletter-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+          box-shadow: var(--shadow-card);
         }
 
         .newsletter-hero-grid {
@@ -37,30 +35,9 @@ export default function NewsletterPage() {
           .newsletter-hero-grid { grid-template-columns: 1.1fr 0.9fr; }
         }
 
-        .newsletter-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 0.85rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .newsletter-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
-        }
-
         .newsletter-hero-heading {
           font-size: clamp(2rem, 4vw, 2.6rem);
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
@@ -98,7 +75,7 @@ export default function NewsletterPage() {
           transition: transform 150ms ease, border-color 150ms ease;
         }
         .benefit-card:hover {
-          border-color: var(--accent-primary) !important;
+          border-color: var(--accent-primary);
           transform: translateY(-2px);
         }
 
@@ -121,10 +98,6 @@ export default function NewsletterPage() {
           <div className="newsletter-hero-grid">
             {/* Left Info Column */}
             <div>
-              <div className="newsletter-pill-badge">
-                <span>+ The Weekly Briefing</span>
-              </div>
-
               <h1 className="newsletter-hero-heading">
                 Stay ahead on AI without the noise
               </h1>

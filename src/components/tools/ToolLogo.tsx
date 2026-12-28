@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { Globe } from 'lucide-react';
 
 interface ToolLogoProps {
   url: string;
-  icon: string;             // emoji fallback
+  icon?: string;            // kept optional for backwards compatibility
   favicon_url?: string;     // pre-scraped URL from data pipeline
   size?: number;
   borderRadius?: number;
@@ -20,13 +21,9 @@ function getFaviconSources(url: string, favicon_url?: string): string[] {
     const { hostname } = new URL(url);
     const domain = hostname.replace(/^www\./, '');
     if (domain) {
-      // 1. Google Favicon Service (sz=128 retina)
       sources.push(`https://www.google.com/s2/favicons?sz=128&domain=${domain}`);
-      // 2. DuckDuckGo Favicon Service
       sources.push(`https://icons.duckduckgo.com/ip3/${domain}.ico`);
-      // 3. Icon Horse CDN
       sources.push(`https://icon.horse/icon/${domain}`);
-      // 4. Favicon.im CDN
       sources.push(`https://a.favicon.im/${domain}`);
     }
   } catch {
@@ -35,15 +32,27 @@ function getFaviconSources(url: string, favicon_url?: string): string[] {
   return sources;
 }
 
+function getMonogram(url: string): string | null {
+  try {
+    const { hostname } = new URL(url);
+    const clean = hostname.replace(/^www\./, '');
+    const firstChar = clean.charAt(0).toUpperCase();
+    if (/[A-Z0-9]/.test(firstChar)) return firstChar;
+  } catch {
+    // Ignore URL parse errors
+  }
+  return null;
+}
+
 export default function ToolLogo({
   url,
-  icon,
   favicon_url,
   size = 42,
-  borderRadius = size >= 64 ? 16 : 10,
+  borderRadius = Math.round(size * 0.25),
   className = '',
 }: ToolLogoProps) {
   const sources = useMemo(() => getFaviconSources(url, favicon_url), [url, favicon_url]);
+  const monogram = useMemo(() => getMonogram(url), [url]);
   const [sourceIndex, setSourceIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -60,7 +69,6 @@ export default function ToolLogo({
 
   const handleLoad = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const img = e.currentTarget;
-    // If CDN returns 1x1 empty pixel or corrupt image, treat as error and try next source
     if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
       handleError();
     } else {
@@ -68,10 +76,14 @@ export default function ToolLogo({
     }
   };
 
+  const pad = size >= 40 ? 4 : 2;
+  const innerRadius = Math.max(4, borderRadius - pad);
+
   const containerStyle: React.CSSProperties = {
     width: `${size}px`,
     height: `${size}px`,
     borderRadius: `${borderRadius}px`,
+    padding: `${pad}px`,
     flexShrink: 0,
     background: 'var(--bg-secondary)',
     border: '1px solid var(--border-subtle)',
@@ -83,33 +95,49 @@ export default function ToolLogo({
     position: 'relative',
   };
 
-  const emojiStyle: React.CSSProperties = {
-    fontSize: size >= 64 ? '2rem' : size >= 40 ? '1.25rem' : '0.95rem',
-    lineHeight: 1,
-    userSelect: 'none',
-  };
+  const fallbackContent = monogram ? (
+    <span
+      aria-hidden="true"
+      style={{
+        fontSize: size >= 64 ? '1.5rem' : size >= 40 ? '1rem' : '0.825rem',
+        fontWeight: 600,
+        color: 'var(--text-secondary)',
+        lineHeight: 1,
+        userSelect: 'none',
+      }}
+    >
+      {monogram}
+    </span>
+  ) : (
+    <Globe
+      size={Math.round(size * 0.45)}
+      aria-hidden="true"
+      style={{ color: 'var(--text-secondary)' }}
+    />
+  );
 
   if (failed || !src) {
     return (
       <div style={containerStyle} className={className}>
-        <span style={emojiStyle}>{icon || '⚡'}</span>
+        {fallbackContent}
       </div>
     );
   }
 
   return (
     <div style={containerStyle} className={className}>
-      {/* Fallback Emoji/Icon shown while image is loading */}
       {!loaded && (
         <span
           style={{
-            ...emojiStyle,
             position: 'absolute',
-            opacity: 0.5,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: 0.65,
             zIndex: 0,
           }}
         >
-          {icon || '⚡'}
+          {fallbackContent}
         </span>
       )}
       <img
@@ -123,7 +151,7 @@ export default function ToolLogo({
           width: '100%',
           height: '100%',
           objectFit: 'contain',
-          padding: size >= 40 ? '4px' : '2px',
+          borderRadius: `${innerRadius}px`,
           opacity: loaded ? 1 : 0,
           transition: 'opacity 0.2s ease-in-out',
           position: 'relative',

@@ -90,105 +90,21 @@ export default function SubmitPage() {
   return (
     <>
       <style>{`
-        .submit-hero-card {
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 3rem 2.5rem;
-          margin-bottom: 2.5rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-          position: relative;
-          overflow: hidden;
-        }
-        [data-theme='dark'] .submit-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-        }
-
-        .submit-hero-grid {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 2.5rem;
-          align-items: center;
-        }
-        @media (min-width: 900px) {
-          .submit-hero-grid { grid-template-columns: 1.1fr 0.9fr; }
-        }
-
-        .submit-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 0.85rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .submit-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
-        }
-
         .submit-hero-heading {
-          font-size: 2.4rem;
-          font-weight: 700;
+          font-size: 2.15rem;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
-          margin: 0 0 1rem 0;
+          margin: 0 0 0.6rem 0;
         }
 
         .submit-hero-sub {
           font-size: 0.95rem;
           line-height: 1.6;
           color: var(--text-secondary);
-          margin: 0 0 1.5rem 0;
-          max-width: 500px;
-        }
-
-        .submit-highlight-matrix {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          grid-template-rows: repeat(2, 1fr);
-          position: relative;
-          width: 100%;
-          max-width: 380px;
-          margin: 0 auto;
-        }
-
-        .submit-matrix-cell {
-          height: 110px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          padding: 1rem;
-        }
-        .sub-cell-top-left { border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
-        .sub-cell-top-right { border-bottom: 1px solid var(--border-subtle); }
-        .sub-cell-bot-left { border-right: 1px solid var(--border-subtle); }
-
-        .submit-crosshair {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          color: var(--border-subtle);
-          font-size: 16px;
-          font-weight: 300;
-          font-family: monospace;
-          pointer-events: none;
-          z-index: 5;
-          user-select: none;
+          margin: 0;
+          max-width: 600px;
         }
 
         /* ── Full Width Form Card ── */
@@ -223,80 +139,13 @@ export default function SubmitPage() {
         }
       `}</style>
 
-      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '1rem' }}>
-        <div className="submit-hero-card">
-          <div className="submit-hero-grid">
-            <div>
-              <div className="submit-pill-badge">
-                <span>+ Community Submission</span>
-              </div>
-
-              <h1 className="submit-hero-heading">
-                List your AI tool<br />
-                on <span className="brand-text">toolstaq</span>
-              </h1>
-
-              <p className="submit-hero-sub">
-                Reach thousands of developers, founders, and AI enthusiasts searching for new software daily. Fast editorial review with zero listing fees.
-              </p>
-
-              <div className="banner-cta-group">
-                <button
-                  onClick={() => {
-                    const formEl = document.getElementById('submit-form-box');
-                    if (formEl) formEl.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="btn-primary banner-cta-btn"
-                  style={{
-                    padding: '9px 18px',
-                    borderRadius: '10px',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '6px',
-                    minWidth: '175px',
-                  }}
-                >
-                  Submit a tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
-                </button>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div className="submit-highlight-matrix">
-                {[
-                  { stat: '4–48h', label: 'Review SLA', class: 'sub-cell-top-left', color: 'var(--accent-primary)' },
-                  { stat: 'Active', label: 'SEO Backlink', class: 'sub-cell-top-right', color: '#0891b2' },
-                  { stat: '100% Free', label: 'Forever', class: 'sub-cell-bot-left', color: '#059669' },
-                  { stat: '2,700+', label: 'Directory Tools', class: '', color: '#d97706' },
-                ].map((item, idx) => (
-                  <div key={item.label} className={`submit-matrix-cell ${item.class}`}>
-                    <motion.span
-                      animate={{ y: [0, -3, 0] }}
-                      transition={{ duration: 3.2 + idx * 0.3, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.2 }}
-                      style={{
-                        fontSize: '1.45rem',
-                        fontWeight: 700,
-                        color: item.color,
-                        letterSpacing: '-0.02em',
-                        lineHeight: 1.2,
-                      }}
-                    >
-                      {item.stat}
-                    </motion.span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-
-                <div className="submit-crosshair">+</div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="container-xl" style={{ paddingTop: '2rem', paddingBottom: '1.5rem' }}>
+        <h1 className="submit-hero-heading">
+          List your AI tool on <span className="brand-text">toolstaq</span>
+        </h1>
+        <p className="submit-hero-sub">
+          Reach thousands of developers, founders, and AI builders searching for new software daily. Fast editorial review with zero listing fees.
+        </p>
       </div>
 
       <div className="container-xl" style={{ paddingBottom: '5rem' }}>

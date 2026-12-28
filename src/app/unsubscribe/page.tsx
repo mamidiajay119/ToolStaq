@@ -82,7 +82,7 @@ function UnsubscribeContent() {
         <Mail size={24} />
       </div>
 
-      <h1 style={{ fontSize: '1.6rem', fontWeight: 750, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
+      <h1 style={{ fontSize: '1.6rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.5rem', letterSpacing: '-0.02em' }}>
         Unsubscribe from <span className="brand-text">toolstaq</span>
       </h1>
       <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: '1.75rem' }}>

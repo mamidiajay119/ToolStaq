@@ -23,34 +23,11 @@ export default function PrivacyPage() {
           transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
         }
         [data-theme='dark'] .privacy-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+          box-shadow: var(--shadow-card);
         }
 
         @media (max-width: 640px) {
           .privacy-hero-card { padding: 2.25rem 1.5rem; }
-        }
-
-        .privacy-pill-badge {
-          display: inline-flex;
-          align-items: center;
-          padding: 2px 10px;
-          border-radius: 99px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
-          font-size: 0.70rem;
-          font-weight: 500;
-          color: #18181b;
-          margin-bottom: 0.85rem;
-          letter-spacing: -0.01em;
-        }
-        [data-theme='dark'] .privacy-pill-badge {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-          color: #ededed;
         }
 
         .privacy-monochrome-icon {
@@ -75,7 +52,7 @@ export default function PrivacyPage() {
 
         .privacy-hero-heading {
           font-size: 2.2rem;
-          font-weight: 700;
+          font-weight: 500;
           line-height: 1.15;
           letter-spacing: -0.035em;
           color: var(--text-primary);
@@ -144,10 +121,6 @@ export default function PrivacyPage() {
         <div className="privacy-hero-card">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: '280px' }}>
-              <div className="privacy-pill-badge">
-                <span>+ Privacy Policy</span>
-              </div>
-
               <h1 className="privacy-hero-heading">
                 Privacy Policy
               </h1>

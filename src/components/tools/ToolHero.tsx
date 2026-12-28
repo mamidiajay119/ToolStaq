@@ -46,9 +46,7 @@ export default function ToolHero({
           transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
         }
         [data-theme='dark'] .tool-hero-card {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border: 1px solid rgba(139, 92, 246, 0.2);
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+          box-shadow: var(--shadow-card);
         }
         .tool-hero-top-badges {
           position: absolute;
@@ -96,17 +94,17 @@ export default function ToolHero({
           <div className="tool-hero-top-badges">
             {isRecommended && (
               <span className="monochrome-pill-badge">
-                <span>+ Recommended</span>
+                <span>Recommended</span>
               </span>
             )}
             {isNew && (
               <span className="monochrome-pill-badge">
-                <span>+ New</span>
+                <span>New</span>
               </span>
             )}
             {openSource && (
               <span className="monochrome-pill-badge">
-                <span>+ Open Source</span>
+                <span>Open Source</span>
               </span>
             )}
           </div>
@@ -138,7 +136,7 @@ export default function ToolHero({
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.4, ease, delay: 0.1 }}
             >
-              <h1 style={{ fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
+              <h1 style={{ fontSize: '1.75rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
                 {toolName}
               </h1>
             </motion.div>

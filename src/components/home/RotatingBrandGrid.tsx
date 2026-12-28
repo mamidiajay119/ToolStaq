@@ -174,7 +174,7 @@ export default function RotatingBrandGrid() {
 
         .rotating-tool-name {
           font-size: 0.85rem;
-          font-weight: 600;
+          font-weight: 500;
           color: var(--text-primary);
           white-space: nowrap;
           overflow: hidden;
@@ -182,7 +182,7 @@ export default function RotatingBrandGrid() {
         }
 
         .rotating-tool-cat {
-          font-size: 0.70rem;
+          font-size: 0.75rem;
           color: var(--text-muted);
           white-space: nowrap;
           overflow: hidden;

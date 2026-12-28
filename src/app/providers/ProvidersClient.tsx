@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'motion/react';
 import { Search, X, ChevronRight, Globe, MapPin, Cpu, ArrowUpRight, Sparkles } from 'lucide-react';
 import type { Provider } from '@/lib/providers';
 import ToolLogo from '@/components/tools/ToolLogo';
@@ -24,30 +23,8 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
   const [search, setSearch] = useState('');
   const [activeType, setActiveType] = useState('all');
 
-  // Matrix live rotation slots (4 visible slots in 2x2 grid)
-  const [matrixSlots, setMatrixSlots] = useState<Provider[]>(() => providers.slice(0, 4));
-  const [isMatrixPaused, setIsMatrixPaused] = useState(false);
-
-  useEffect(() => {
-    if (isMatrixPaused || providers.length < 4) return;
-
-    const interval = setInterval(() => {
-      const slotToSwap = Math.floor(Math.random() * 4);
-
-      setMatrixSlots((currentSlots) => {
-        const currentSlugs = new Set(currentSlots.map((s) => s.slug));
-        const available = providers.filter((p) => !currentSlugs.has(p.slug));
-        if (available.length === 0) return currentSlots;
-
-        const nextProvider = available[Math.floor(Math.random() * available.length)];
-        const nextSlots = [...currentSlots];
-        nextSlots[slotToSwap] = nextProvider;
-        return nextSlots;
-      });
-    }, 2800);
-
-    return () => clearInterval(interval);
-  }, [isMatrixPaused, providers]);
+  // 4 static Featured / sponsor-ready provider slots
+  const featuredProviders = useMemo(() => providers.slice(0, 4), [providers]);
 
   const filtered = useMemo(() => {
     return providers.filter((p) => {
@@ -68,79 +45,89 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
   return (
     <>
       <style>{`
-        .providers-hero {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 2.75rem 2.5rem;
-          margin-bottom: 2.5rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-          position: relative;
-          overflow: hidden;
-        }
-        [data-theme='dark'] .providers-hero {
-          background: linear-gradient(135deg, #0d091b 0%, #140d28 50%, #0e0a1d 100%);
-          border-color: rgba(139, 92, 246, 0.2);
-        }
-
         .providers-hero-grid {
           display: grid;
           grid-template-columns: 1fr;
-          gap: 2rem;
+          gap: 2.25rem;
           align-items: center;
         }
         @media (min-width: 900px) {
           .providers-hero-grid {
-            grid-template-columns: 1.15fr 0.85fr;
+            grid-template-columns: 1.1fr 0.9fr;
           }
         }
 
-        .provider-hero-matrix {
-          display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          grid-template-rows: repeat(2, 1fr);
-          position: relative;
+        .featured-slots-wrap {
           width: 100%;
-          max-width: 380px;
+          max-width: 460px;
           margin: 0 auto;
         }
 
-        .provider-matrix-cell {
-          height: 115px;
+        .featured-slots-label {
           display: flex;
-          flex-direction: column;
           align-items: center;
-          justify-content: center;
-          gap: 8px;
-          padding: 1rem;
-          text-decoration: none;
-          cursor: pointer;
+          justify-content: space-between;
+          font-size: 0.75rem;
+          font-weight: 600;
+          color: var(--text-secondary);
+          letter-spacing: 0.02em;
+          margin-bottom: 10px;
         }
-        .cell-top-left { border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
-        .cell-top-right { border-bottom: 1px solid var(--border-subtle); }
-        .cell-bot-left { border-right: 1px solid var(--border-subtle); }
 
-        .matrix-crosshair {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          color: var(--border-subtle);
-          font-size: 16px;
-          font-weight: 300;
-          font-family: monospace;
-          pointer-events: none;
-          z-index: 5;
-          user-select: none;
+        .featured-slots-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+
+        @media (max-width: 440px) {
+          .featured-slots-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+
+        .featured-slot-card {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 12px 14px;
+          border-radius: 14px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
+          text-decoration: none;
+          color: var(--text-primary);
+          transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+        }
+
+        .featured-slot-card:hover {
+          border-color: var(--accent-primary);
+          background: var(--bg-card);
+          transform: translateY(-1px);
+        }
+
+        .featured-slot-card:focus-visible {
+          outline: 2px solid var(--accent-primary);
+          outline-offset: 2px;
+        }
+
+        [data-theme='dark'] .featured-slot-card {
+          background: rgba(255, 255, 255, 0.035);
+          border-color: rgba(167, 139, 250, 0.18);
+        }
+
+        [data-theme='dark'] .featured-slot-card:hover {
+          background: rgba(139, 92, 246, 0.1);
+          border-color: rgba(167, 139, 250, 0.45);
         }
 
         .provider-pill {
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 3px 12px;
+          min-height: 36px;
+          padding: 6px 14px;
           border-radius: 99px;
-          font-size: 0.72rem;
+          font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
@@ -150,6 +137,11 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
           box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
           color: #3f3f46;
           user-select: none;
+        }
+        @media (pointer: coarse) {
+          .provider-pill {
+            min-height: 44px;
+          }
         }
 
         .provider-pill:hover {
@@ -230,24 +222,21 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
           background: var(--bg-secondary);
           color: var(--text-primary);
           font-size: 0.925rem;
-          outline: none;
-          transition: border-color 150ms ease;
+          transition: border-color 150ms ease, box-shadow 150ms ease;
         }
         .provider-search-bar:focus {
           border-color: var(--accent-primary);
+          box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.18);
         }
       `}</style>
 
       <div className="container-xl" style={{ paddingTop: '1.25rem' }}>
         {/* Hero Section Banner */}
-        <div className="providers-hero">
+        <div className="page-hero-card">
           <div className="providers-hero-grid">
-            {/* Left Column: Badge, 2-Row Headline, Subtitle, CTAs, Search */}
+            {/* Left Column: 2-Row Headline, Subtitle, CTAs, Search */}
             <div>
-              <div className="monochrome-pill-badge" style={{ marginBottom: '1rem' }}>
-                <span>+ Model Intelligence</span>
-              </div>
-              <h1 style={{ fontSize: '2.4rem', fontWeight: 700, letterSpacing: '-0.035em', margin: '0 0 0.75rem 0', color: 'var(--text-primary)', lineHeight: 1.15 }}>
+              <h1 style={{ fontSize: '2.4rem', fontWeight: 500, letterSpacing: '-0.035em', margin: '0 0 0.75rem 0', color: 'var(--text-primary)', lineHeight: 1.15 }}>
                 Frontier AI Model Providers
                 <br />
                 & Research Labs
@@ -279,78 +268,78 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
 
               {/* Search Box */}
               <div style={{ position: 'relative', maxWidth: '480px', width: '100%' }}>
-                <Search size={17} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                <Search size={17} aria-hidden="true" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
+                  aria-label="Search AI providers"
                   placeholder="Search providers (e.g. OpenAI, Anthropic, DeepSeek)..."
                   className="provider-search-bar"
                 />
                 {search && (
-                  <button onClick={() => setSearch('')} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-                    <X size={15} />
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearch('')}
+                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
+                  >
+                    <X size={15} aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Right Column: 2x2 Matrix with Superhuman-Style Live Rotation */}
-            <div
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-              onMouseEnter={() => setIsMatrixPaused(true)}
-              onMouseLeave={() => setIsMatrixPaused(false)}
-            >
-              <div className="provider-hero-matrix">
-                {matrixSlots.map((p, idx) => {
-                  const cellClasses = ['cell-top-left', 'cell-top-right', 'cell-bot-left', ''];
-                  const cellClass = cellClasses[idx];
-                  const count = toolCounts[p.slug] || 0;
+            {/* Right Column: Static Sponsor-Ready Featured Providers 2x2 Grid */}
+            <div className="featured-slots-wrap">
+              <div className="featured-slots-label">
+                <span>Featured</span>
+              </div>
+              <div className="featured-slots-grid">
+                {featuredProviders.map((p) => {
+                  const typeLabel = p.provider_type
+                    .replace('-', ' ')
+                    .replace(/\b\w/g, (l) => l.toUpperCase());
 
                   return (
                     <Link
-                      key={idx}
+                      key={p.slug}
                       href={`/providers/${p.slug}`}
-                      className={`provider-matrix-cell ${cellClass}`}
-                      style={{ textDecoration: 'none' }}
+                      className="featured-slot-card"
                     >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={p.slug}
-                          initial={{ opacity: 0, y: 6, scale: 0.94 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -6, scale: 0.94 }}
-                          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                        >
-                          <div style={{
-                            width: '42px',
-                            height: '42px',
-                            borderRadius: '12px',
-                            overflow: 'hidden',
-                            border: '1px solid var(--border-subtle)',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
-                            flexShrink: 0,
-                          }}>
-                          <ToolLogo
-                            url={p.website_url}
-                            icon="✨"
-                            favicon_url={p.logo_url}
-                            size={42}
-                            borderRadius={12}
-                          />
-                          </div>
-                          <span style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '130px' }}>
-                            {p.name}
-                          </span>
-                        </motion.div>
-                      </AnimatePresence>
+                      <ToolLogo
+                        url={p.website_url}
+                        icon=""
+                        favicon_url={p.logo_url}
+                        size={38}
+                        borderRadius={10}
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{
+                          fontSize: '0.875rem',
+                          fontWeight: 500,
+                          color: 'var(--text-primary)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          lineHeight: 1.3,
+                        }}>
+                          {p.name}
+                        </div>
+                        <div style={{
+                          fontSize: '0.75rem',
+                          color: 'var(--text-secondary)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          lineHeight: 1.3,
+                        }}>
+                          {typeLabel}
+                        </div>
+                      </div>
                     </Link>
                   );
                 })}
-
-                {/* Center Crosshair */}
-                <div className="matrix-crosshair">+</div>
               </div>
             </div>
           </div>
@@ -399,7 +388,7 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
                           borderRadius={12}
                         />
                         <div>
-                          <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2 }}>
+                          <h3 style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, lineHeight: 1.2 }}>
                             {p.name}
                           </h3>
                           <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>

@@ -103,7 +103,10 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
       <button
+        type="button"
         onClick={handleUpvote}
+        aria-pressed={hasVoted}
+        aria-label={hasVoted ? `Remove upvote (${upvotesCount.toLocaleString()} upvotes)` : `Upvote tool (${upvotesCount.toLocaleString()} upvotes)`}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -113,20 +116,20 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
           boxSizing: 'border-box',
           fontSize: '0.85rem',
           fontWeight: 600,
-          background: hasVoted ? 'rgba(139, 92, 246, 0.08)' : 'var(--bg-secondary)',
-          border: hasVoted ? '1px solid rgba(139, 92, 246, 0.4)' : '1px solid var(--border-subtle)',
+          background: hasVoted ? 'rgba(139, 92, 246, 0.12)' : 'var(--bg-secondary)',
+          border: hasVoted ? '1px solid rgba(139, 92, 246, 0.45)' : '1px solid var(--border-subtle)',
           borderRadius: '10px',
-          color: hasVoted ? 'var(--accent-primary)' : 'var(--text-primary)',
+          color: hasVoted ? 'var(--accent-text)' : 'var(--text-primary)',
           cursor: 'pointer',
           transition: 'all 150ms ease',
-          outline: 'none',
         }}
         className="upvote-btn"
       >
         <Star
           size={14}
-          fill={hasVoted ? 'var(--accent-primary)' : 'none'}
-          color={hasVoted ? 'var(--accent-primary)' : 'currentColor'}
+          aria-hidden="true"
+          fill={hasVoted ? 'var(--accent-text)' : 'none'}
+          color={hasVoted ? 'var(--accent-text)' : 'currentColor'}
           style={{ transition: 'fill 150ms ease' }}
         />
         <span>{upvotesCount.toLocaleString()} upvotes</span>
@@ -134,13 +137,17 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
       
       {/* Dynamic thanks message auto-dismisses after 3.5 seconds */}
       {showThanks && (
-        <span style={{ 
-          fontSize: '0.80rem', 
-          fontWeight: 500,
-          color: 'var(--text-secondary)', 
-          whiteSpace: 'nowrap',
-          animation: 'fadeInOut 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards' 
-        }}>
+        <span
+          role="status"
+          aria-live="polite"
+          style={{
+            fontSize: '0.80rem',
+            fontWeight: 500,
+            color: 'var(--text-secondary)',
+            whiteSpace: 'nowrap',
+            animation: 'fadeInOut 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          }}
+        >
           Thanks for your vote.
         </span>
       )}
