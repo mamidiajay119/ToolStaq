@@ -9,23 +9,23 @@ export default function Footer() {
   const categories = ['AI Productivity', 'AI Design', 'AI Marketing', 'AI Writing', 'AI Coding'];
 
   return (
-    <footer className="site-footer" style={{
-      borderTop: 'none',
-      marginTop: '3.5rem',
-    }}>
+    <footer className="site-footer">
       <div className="container-xl" style={{ padding: '3.5rem 1.5rem 2rem' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '3rem', marginBottom: '3rem' }}>
           {/* Brand */}
           <div>
-            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem' }}>
-              <div style={{
-                width: '32px', height: '32px', borderRadius: '8px',
-                background: 'var(--accent-primary)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Zap size={16} color="white" strokeWidth={2.5} />
-              </div>
-              <span style={{ fontFamily: "'Geist', sans-serif", fontWeight: 400, fontSize: '1.15rem', letterSpacing: '-0.035em', color: 'var(--text-primary)' }}>
+            <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '1rem' }}>
+              <img
+                src="/logo.png"
+                alt="toolstaq logo"
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '50%',
+                  objectFit: 'contain',
+                }}
+              />
+              <span className="brand-text" style={{ fontSize: '1.15rem' }}>
                 toolstaq
               </span>
             </Link>
@@ -89,6 +89,7 @@ export default function Footer() {
                 { label: 'Privacy Policy', href: '/privacy' },
                 { label: 'Cookie Policy', href: '/cookie-policy' },
                 { label: 'Contact Us', href: '/contact' },
+                { label: 'Sitemap', href: '/html-sitemap' },
               ].map((link) => (
                 <Link key={link.href} href={link.href} style={{
                   color: 'var(--text-muted)', fontSize: '0.875rem',
@@ -111,7 +112,7 @@ export default function Footer() {
           gap: '1rem',
         }}>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.825rem', textAlign: 'center' }}>
-            © 2026 toolstaq. Built to help you find the right AI Tool.
+            © 2026 <span className="brand-text">toolstaq</span>. Built to help you find the right AI Tool.
           </p>
 
         </div>

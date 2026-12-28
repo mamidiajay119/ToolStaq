@@ -1,6 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getServiceRoleClient } from '@/lib/supabase';
+import { isRelevantAINews } from '@/lib/news';
 
 // Mark as dynamic so this route is never statically cached
 export const dynamic = 'force-dynamic';
@@ -43,10 +44,19 @@ function getDomainName(urlStr: string): string {
 export async function GET(request: NextRequest) {
   // ── Security: verify Vercel Cron secret ──────────────────────────────────
   const authHeader = request.headers.get('authorization');
+  const secretParam = request.nextUrl.searchParams.get('secret');
   const cronSecret = process.env.CRON_SECRET;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  if (process.env.NODE_ENV === 'production' && !cronSecret) {
+    return Response.json({ error: 'CRON_SECRET environment variable is missing' }, { status: 401 });
+  }
+
+  if (cronSecret) {
+    const isHeaderValid = authHeader === `Bearer ${cronSecret}`;
+    const isParamValid = secretParam === cronSecret;
+    if (!isHeaderValid && !isParamValid) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
   }
 
   const currentsKey = process.env.CURRENTS_API_KEY;
@@ -93,6 +103,7 @@ export async function GET(request: NextRequest) {
       }))
       .filter((a) => {
         if (!a.slug || seen.has(a.slug)) return false;
+        if (!isRelevantAINews(a.title, a.description)) return false;
         seen.add(a.slug);
         return true;
       });

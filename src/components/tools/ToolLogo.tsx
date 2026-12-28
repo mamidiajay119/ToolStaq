@@ -8,6 +8,7 @@ interface ToolLogoProps {
   favicon_url?: string;     // pre-scraped URL from data pipeline
   size?: number;
   borderRadius?: number;
+  className?: string;
 }
 
 function getFaviconSources(url: string, favicon_url?: string): string[] {
@@ -19,10 +20,14 @@ function getFaviconSources(url: string, favicon_url?: string): string[] {
     const { hostname } = new URL(url);
     const domain = hostname.replace(/^www\./, '');
     if (domain) {
-      // 1. High-quality favicon.im CDN
-      sources.push(`https://a.favicon.im/${domain}?larger=true&throw-error-on-404=true`);
-      // 2. Google Favicon Service
+      // 1. Google Favicon Service (sz=128 retina)
       sources.push(`https://www.google.com/s2/favicons?sz=128&domain=${domain}`);
+      // 2. DuckDuckGo Favicon Service
+      sources.push(`https://icons.duckduckgo.com/ip3/${domain}.ico`);
+      // 3. Icon Horse CDN
+      sources.push(`https://icon.horse/icon/${domain}`);
+      // 4. Favicon.im CDN
+      sources.push(`https://a.favicon.im/${domain}`);
     }
   } catch {
     // Ignore URL parse errors
@@ -36,6 +41,7 @@ export default function ToolLogo({
   favicon_url,
   size = 42,
   borderRadius = size >= 64 ? 16 : 10,
+  className = '',
 }: ToolLogoProps) {
   const sources = useMemo(() => getFaviconSources(url, favicon_url), [url, favicon_url]);
   const [sourceIndex, setSourceIndex] = useState(0);
@@ -46,9 +52,19 @@ export default function ToolLogo({
 
   const handleError = () => {
     if (sourceIndex + 1 < sources.length) {
-      setSourceIndex(sourceIndex + 1);
+      setSourceIndex((prev) => prev + 1);
     } else {
       setFailed(true);
+    }
+  };
+
+  const handleLoad = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    const img = e.currentTarget;
+    // If CDN returns 1x1 empty pixel or corrupt image, treat as error and try next source
+    if (img.naturalWidth <= 1 || img.naturalHeight <= 1) {
+      handleError();
+    } else {
+      setLoaded(true);
     }
   };
 
@@ -57,8 +73,9 @@ export default function ToolLogo({
     height: `${size}px`,
     borderRadius: `${borderRadius}px`,
     flexShrink: 0,
-    background: loaded ? '#ffffff' : 'var(--bg-secondary)',
-    border: loaded ? 'var(--border-width, 1px) solid rgba(0, 0, 0, 0.08)' : 'none',
+    background: 'var(--bg-secondary)',
+    border: '1px solid var(--border-subtle)',
+    boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -67,30 +84,32 @@ export default function ToolLogo({
   };
 
   const emojiStyle: React.CSSProperties = {
-    fontSize: size >= 64 ? '2rem' : '1.3rem',
+    fontSize: size >= 64 ? '2rem' : size >= 40 ? '1.25rem' : '0.95rem',
     lineHeight: 1,
+    userSelect: 'none',
   };
 
   if (failed || !src) {
     return (
-      <div style={containerStyle}>
-        <span style={emojiStyle}>{icon}</span>
+      <div style={containerStyle} className={className}>
+        <span style={emojiStyle}>{icon || '⚡'}</span>
       </div>
     );
   }
 
   return (
-    <div style={containerStyle}>
-      {/* Emoji shown while image loads */}
+    <div style={containerStyle} className={className}>
+      {/* Fallback Emoji/Icon shown while image is loading */}
       {!loaded && (
         <span
           style={{
             ...emojiStyle,
             position: 'absolute',
-            opacity: 0.4,
+            opacity: 0.5,
+            zIndex: 0,
           }}
         >
-          {icon}
+          {icon || '⚡'}
         </span>
       )}
       <img
@@ -98,15 +117,15 @@ export default function ToolLogo({
         alt=""
         width={size}
         height={size}
-        onLoad={() => setLoaded(true)}
+        onLoad={handleLoad}
         onError={handleError}
         style={{
-          width: size >= 64 ? `${size - 12}px` : `${size - 8}px`,
-          height: size >= 64 ? `${size - 12}px` : `${size - 8}px`,
+          width: '100%',
+          height: '100%',
           objectFit: 'contain',
+          padding: size >= 40 ? '4px' : '2px',
           opacity: loaded ? 1 : 0,
-          transition: 'opacity 0.25s ease',
-          borderRadius: size >= 64 ? '6px' : '4px',
+          transition: 'opacity 0.2s ease-in-out',
           position: 'relative',
           zIndex: 1,
         }}

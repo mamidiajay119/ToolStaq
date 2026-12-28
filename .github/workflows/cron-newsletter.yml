@@ -1,0 +1,24 @@
+name: Cron - Weekly Newsletter
+
+on:
+  schedule:
+    # Every Monday at 09:00 UTC (14:30 IST)
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+jobs:
+  send-newsletter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/cron/newsletter
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Error: CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://toolstaq.com/api/cron/newsletter"
+          echo ""
