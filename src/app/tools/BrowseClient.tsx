@@ -101,6 +101,19 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
     return tools.filter((t) => t.is_recommended);
   }, [tools]);
 
+  const newlyAddedTools = useMemo(() => {
+    return tools
+      .filter((t) => t.is_new)
+      .sort((a, b) => {
+        const timeDiff =
+          (b.created_at ? new Date(b.created_at).getTime() : 0) -
+          (a.created_at ? new Date(a.created_at).getTime() : 0);
+        if (timeDiff !== 0) return timeDiff;
+        return (b.id ?? 0) - (a.id ?? 0);
+      })
+      .slice(0, 20);
+  }, [tools]);
+
   const filtered = useMemo(() => {
     let result = tools;
     const q = search.toLowerCase().trim();
@@ -411,6 +424,91 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           box-shadow: var(--shadow-hover);
           transform: translateY(-2px);
         }
+
+        /* 2-Column Main Grid + Newly Added Sidebar */
+        .tools-directory-layout {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 20px;
+          align-items: stretch;
+        }
+        @media (min-width: 1080px) {
+          .tools-directory-layout.has-new-sidebar {
+            grid-template-columns: minmax(0, 1fr) 330px;
+          }
+        }
+
+        .tools-cards-column {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .tools-cards-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+        @media (min-width: 680px) {
+          .tools-cards-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+        @media (min-width: 1080px) {
+          .tools-directory-layout:not(.has-new-sidebar) .tools-cards-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+        }
+
+        .newly-added-shell {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .newly-added-column {
+          background: var(--bg-card);
+          border: var(--border-width, 1px) solid var(--border-subtle);
+          border-radius: 16px;
+          padding: 1.25rem 1rem;
+          box-shadow: var(--shadow-card);
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+
+        .newly-added-list {
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 10px;
+          flex: 1;
+        }
+
+        .newly-added-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          padding: 10px 10px;
+          border-radius: 12px;
+          text-decoration: none;
+          color: var(--text-primary);
+          transition: background 140ms ease;
+        }
+        .newly-added-row:hover {
+          background: var(--bg-secondary);
+        }
+        [data-theme='dark'] .newly-added-row:hover {
+          background: var(--bg-card-hover);
+        }
+
+        .newly-added-rank {
+          width: 22px;
+          text-align: right;
+          font-size: 0.8rem;
+          font-weight: 500;
+          color: var(--text-muted);
+          font-variant-numeric: tabular-nums;
+          flex-shrink: 0;
+        }
       `}</style>
 
       {/* Active Non-Category Filter Badges */}
@@ -506,72 +604,127 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
         </div>
       )}
 
-      {/* Grid */}
-      {filtered.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '4rem 2rem', background: 'var(--bg-secondary)', borderRadius: '12px', border: 'var(--border-width, 1px) solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🔍</div>
-          <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '0.5rem' }}>No tools found</h3>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Try adjusting your filters or search query.</p>
-          <button onClick={clearAll} className="btn-secondary" style={{ fontSize: '0.85rem' }}>Clear all filters</button>
+      {/* Main Directory Grid + Newly Added Column */}
+      <div className={`tools-directory-layout${newlyAddedTools.length > 0 ? ' has-new-sidebar' : ''}`}>
+        <div className="tools-cards-column">
+          {filtered.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '4rem 2rem', background: 'var(--bg-secondary)', borderRadius: '12px', border: 'var(--border-width, 1px) solid var(--border-subtle)' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--text-secondary)' }}>
+                <Search size={22} aria-hidden="true" />
+              </div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '0.5rem' }}>No tools found</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Try adjusting your filters or search query.</p>
+              <button type="button" onClick={clearAll} className="btn-secondary" style={{ fontSize: '0.85rem' }}>Clear all filters</button>
+            </div>
+          ) : (
+            <>
+              <motion.div
+                key={animationKey}
+                className="tools-cards-grid"
+                initial="hidden"
+                animate="show"
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.045, delayChildren: 0 } },
+                }}
+              >
+                {paginated.map((tool, i) => (
+                  <motion.div
+                    key={tool.slug}
+                    variants={{
+                      hidden: { opacity: 0, y: 18, scale: 0.97 },
+                      show: {
+                        opacity: 1, y: 0, scale: 1,
+                        transition: {
+                          duration: 0.38,
+                          ease: [0.22, 1, 0.36, 1],
+                          delay: Math.min(i, 12) * 0.045,
+                        },
+                      },
+                    }}
+                    whileHover={{ y: -3, transition: { duration: 0.15 } }}
+                  >
+                    <ToolCard tool={tool} />
+                  </motion.div>
+                ))}
+              </motion.div>
+            </>
+          )}
         </div>
-      ) : (
-        <>
-          <motion.div
-            key={animationKey}
+
+        {/* Right Column: Newly Added Batch (height locked to the last row of tool cards) */}
+        {newlyAddedTools.length > 0 && (
+          <div className="newly-added-shell">
+            <aside className="newly-added-column" aria-label="Newly added AI tools">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 0.85rem', marginBottom: '0.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
+              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Newly Added
+              </h2>
+              <span className="badge-new">{newlyAddedTools.length} New</span>
+            </div>
+
+            <div className="newly-added-list">
+              {newlyAddedTools.map((tool, index) => (
+                <Link
+                  key={tool.slug}
+                  href={`/tools/${tool.slug}`}
+                  className="newly-added-row"
+                >
+                  <span className="newly-added-rank">{index + 1}</span>
+                  <ToolLogo
+                    url={tool.url}
+                    favicon_url={tool.favicon_url}
+                    size={38}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{
+                      fontSize: '0.88rem',
+                      fontWeight: 500,
+                      color: 'var(--text-primary)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      lineHeight: 1.3,
+                    }}>
+                      {tool.tool_name}
+                    </div>
+                    <div style={{
+                      fontSize: '0.75rem',
+                      color: 'var(--text-secondary)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      lineHeight: 1.3,
+                    }}>
+                      {tool.primary_category}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </aside>
+          </div>
+        )}
+      </div>
+
+      {filtered.length > 0 && paginated.length < filtered.length && (
+        <div style={{ textAlign: 'center', marginTop: '2.5rem', marginBottom: '0.5rem' }}>
+          <button
+            type="button"
+            onClick={() => setPage((p) => p + 1)}
+            className="btn-secondary"
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-              gap: '14px',
-              marginBottom: '2rem',
-            }}
-            initial="hidden"
-            animate="show"
-            variants={{
-              hidden: {},
-              show: { transition: { staggerChildren: 0.045, delayChildren: 0 } },
+              padding: '9px 24px',
+              borderRadius: '12px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              fontSize: '0.875rem',
             }}
           >
-            {paginated.map((tool, i) => (
-              <motion.div
-                key={tool.slug}
-                variants={{
-                  hidden: { opacity: 0, y: 18, scale: 0.97 },
-                  show: {
-                    opacity: 1, y: 0, scale: 1,
-                    // Cap stagger so the 25th+ card doesn't wait forever
-                    transition: {
-                      duration: 0.38,
-                      ease: [0.22, 1, 0.36, 1],
-                      delay: Math.min(i, 12) * 0.045,
-                    },
-                  },
-                }}
-                whileHover={{ y: -3, transition: { duration: 0.15 } }}
-              >
-                <ToolCard tool={tool} />
-              </motion.div>
-            ))}
-          </motion.div>
-
-          {paginated.length < filtered.length && (
-            <div style={{ textAlign: 'center', marginTop: '2.5rem', marginBottom: '0.5rem' }}>
-              <button
-                onClick={() => setPage((p) => p + 1)}
-                className="btn-secondary"
-                style={{
-                  padding: '9px 24px',
-                  borderRadius: '12px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '0.875rem',
-                }}
-              >
-                Load more <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
-              </button>
-            </div>
-          )}
-        </>
+            Load more <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
+          </button>
+        </div>
       )}
       </div>
     </>

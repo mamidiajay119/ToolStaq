@@ -165,7 +165,7 @@ export default async function HomePage() {
           {/* ── Trending Tools Section ── */}
           <section style={{ marginBottom: '6.5rem' }}>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '2.5rem', gap: '0.5rem' }}>
-              <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
+              <h2 style={{ fontSize: '2rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
                 Featured AI Breakthroughs
               </h2>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', margin: '0 0 0.5rem 0', maxWidth: '560px' }}>

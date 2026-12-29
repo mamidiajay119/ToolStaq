@@ -30,7 +30,7 @@ export default function CategoryGrid({ categoryItems, totalCategories }: Categor
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.4, ease }}
       >
-        <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
+        <h2 style={{ fontSize: '2rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
           Browse by AI Capability
         </h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', margin: '0 0 0.5rem 0', maxWidth: '560px' }}>

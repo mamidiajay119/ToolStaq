@@ -6,6 +6,15 @@ import { Resend } from "resend";
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 interface SubmissionResult {
   success: boolean;
   message?: string;
@@ -77,23 +86,39 @@ export async function submitTool(formData: {
 
     // Email notification to contactus@toolstaq.com via Resend if configured
     if (resend) {
-      await resend.emails.send({
-        from: 'ToolStaq Submissions <onboarding@resend.dev>',
+      const fromAddress = process.env.RESEND_FROM_EMAIL || 'toolstaq Submissions <submissions@toolstaq.com>';
+      const { error: emailError } = await resend.emails.send({
+        from: fromAddress,
         to: 'contactus@toolstaq.com',
         replyTo: email.trim(),
         subject: `[Tool Submission] ${tool_name.trim()}`,
+        text: [
+          'New AI Tool Submission',
+          '',
+          `Tool Name: ${tool_name.trim()}`,
+          `URL: ${url.trim()}`,
+          `Category: ${category}`,
+          `Submitter Email: ${email.trim()}`,
+          '',
+          'Description:',
+          description ? description.trim() : 'N/A',
+        ].join('\n'),
         html: `
           <div style="font-family: sans-serif; padding: 20px; line-height: 1.6; color: #1e293b;">
             <h2>New AI Tool Submission</h2>
-            <p><strong>Tool Name:</strong> ${tool_name.trim()}</p>
-            <p><strong>URL:</strong> <a href="${url.trim()}">${url.trim()}</a></p>
-            <p><strong>Category:</strong> ${category}</p>
-            <p><strong>Submitter Email:</strong> ${email.trim()}</p>
+            <p><strong>Tool Name:</strong> ${escapeHtml(tool_name.trim())}</p>
+            <p><strong>URL:</strong> <a href="${escapeHtml(url.trim())}">${escapeHtml(url.trim())}</a></p>
+            <p><strong>Category:</strong> ${escapeHtml(category)}</p>
+            <p><strong>Submitter Email:</strong> ${escapeHtml(email.trim())}</p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-            <p style="white-space: pre-wrap;"><strong>Description:</strong><br />${description ? description.trim() : 'N/A'}</p>
+            <p style="white-space: pre-wrap;"><strong>Description:</strong><br />${description ? escapeHtml(description.trim()) : 'N/A'}</p>
           </div>
         `,
       });
+
+      if (emailError) {
+        console.error("Resend submission notification error:", emailError);
+      }
     }
 
     return {

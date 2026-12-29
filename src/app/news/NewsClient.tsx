@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { Search, X, Calendar, Clock, Eye, TrendingUp, Flame, Sparkles, Bot, Code2, Globe, ShieldCheck, Newspaper, ChevronRight } from 'lucide-react';
 import type { NewsArticle } from './page';
 import NewsletterForm from '@/components/news/NewsletterForm';
+import ToolLogo from '@/components/tools/ToolLogo';
 
 interface NewsClientProps {
   newsArticles: NewsArticle[];
@@ -37,20 +38,47 @@ function trackView(slug: string) {
   }).catch(() => {});
 }
 
-function ArticleImage({ image_url, category, title, size = 'sm' }: {
+const CATEGORY_COVER_CLASS: Record<string, string> = {
+  'Frontier Models': 'news-cover--violet',
+  'AI Agents': 'news-cover--cyan',
+  'Open Source': 'news-cover--emerald',
+  'Regulation': 'news-cover--rose',
+  'AI News': 'news-cover--amber',
+};
+
+function getPublisherUrl(articleUrl?: string, source?: string): string {
+  if (articleUrl) {
+    try {
+      const parsed = new URL(articleUrl);
+      return `${parsed.protocol}//${parsed.hostname}`;
+    } catch {
+      // fall through
+    }
+  }
+  if (source && source.includes('.')) {
+    return `https://${source.replace(/^https?:\/\//, '').split('/')[0]}`;
+  }
+  return '';
+}
+
+function ArticleImage({ image_url, category, title, source, articleUrl, size = 'sm' }: {
   image_url?: string;
   category: string;
   title: string;
+  source?: string;
+  articleUrl?: string;
   size?: 'sm' | 'lg';
 }) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const IconComponent = CATEGORY_ICONS[category] || Newspaper;
-  
+
   const h = size === 'lg' ? '160px' : '54px';
   const w = size === 'lg' ? '100%' : '54px';
   const radius = size === 'lg' ? '12px 12px 0 0' : '10px';
-  const iconSize = size === 'lg' ? 32 : 20;
+  const coverClass = CATEGORY_COVER_CLASS[category] || 'news-cover--violet';
+  const publisherUrl = getPublisherUrl(articleUrl, source);
+  const publisherLabel = (source || 'AI News').replace(/^www\./i, '');
+  const initial = publisherLabel.charAt(0).toUpperCase() || 'A';
 
   // Route all external images through our server-side proxy to bypass
   // hotlink protection and CORS restrictions on Reddit, Medium, etc.
@@ -60,12 +88,24 @@ function ArticleImage({ image_url, category, title, size = 'sm' }: {
 
   return (
     <div style={{ position: 'relative', width: w, height: h, flexShrink: 0, borderRadius: radius, overflow: 'hidden' }}>
-      {/* Monochrome category tile filling the thumbnail slot matching category cards */}
-      <div className="news-placeholder-tile" style={{
-        position: 'absolute', inset: 0,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        <IconComponent size={iconSize} className="news-placeholder-icon" />
+      {/* Authored Publisher Cover fallback (shown when no image or while loading) */}
+      <div className={`news-cover-surface ${coverClass}`}>
+        {size === 'lg' ? (
+          <>
+            <span aria-hidden="true" className="news-cover-watermark">
+              {initial}
+            </span>
+            <div className="news-cover-lockup">
+              <ToolLogo url={publisherUrl} size={36} />
+              <div style={{ minWidth: 0, textAlign: 'left' }}>
+                <div className="news-cover-source">{publisherLabel}</div>
+                <div className="news-cover-category">{category}</div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <ToolLogo url={publisherUrl} size={36} />
+        )}
       </div>
 
       {/* Image overlay — fades in only on successful load */}
@@ -79,6 +119,7 @@ function ArticleImage({ image_url, category, title, size = 'sm' }: {
             objectFit: 'cover',
             opacity: imgLoaded ? 1 : 0,
             transition: 'opacity 250ms ease',
+            zIndex: 2,
           }}
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgError(true)}
@@ -142,6 +183,101 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
         }
         [data-theme='dark'] .news-placeholder-icon {
           color: #a1a1aa;
+        }
+
+        /* ── Authored Publisher Cover Surfaces (fallback when article has no image) ── */
+        .news-cover-surface {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 1rem 1.25rem;
+          overflow: hidden;
+          border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .news-cover--violet {
+          background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(124, 58, 237, 0.02) 100%);
+        }
+        .news-cover--cyan {
+          background: linear-gradient(135deg, rgba(8, 145, 178, 0.09) 0%, rgba(8, 145, 178, 0.02) 100%);
+        }
+        .news-cover--emerald {
+          background: linear-gradient(135deg, rgba(5, 150, 105, 0.09) 0%, rgba(5, 150, 105, 0.02) 100%);
+        }
+        .news-cover--rose {
+          background: linear-gradient(135deg, rgba(225, 29, 72, 0.08) 0%, rgba(225, 29, 72, 0.02) 100%);
+        }
+        .news-cover--amber {
+          background: linear-gradient(135deg, rgba(217, 119, 6, 0.09) 0%, rgba(217, 119, 6, 0.02) 100%);
+        }
+
+        [data-theme='dark'] .news-cover--violet {
+          background: linear-gradient(135deg, rgba(139, 92, 246, 0.16) 0%, rgba(28, 28, 31, 0.9) 100%);
+        }
+        [data-theme='dark'] .news-cover--cyan {
+          background: linear-gradient(135deg, rgba(34, 211, 238, 0.14) 0%, rgba(28, 28, 31, 0.9) 100%);
+        }
+        [data-theme='dark'] .news-cover--emerald {
+          background: linear-gradient(135deg, rgba(52, 211, 153, 0.14) 0%, rgba(28, 28, 31, 0.9) 100%);
+        }
+        [data-theme='dark'] .news-cover--rose {
+          background: linear-gradient(135deg, rgba(251, 113, 133, 0.14) 0%, rgba(28, 28, 31, 0.9) 100%);
+        }
+        [data-theme='dark'] .news-cover--amber {
+          background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(28, 28, 31, 0.9) 100%);
+        }
+
+        .news-cover-watermark {
+          position: absolute;
+          right: 12px;
+          bottom: -22px;
+          font-size: 6.5rem;
+          font-weight: 700;
+          line-height: 1;
+          color: var(--text-primary);
+          opacity: 0.05;
+          pointer-events: none;
+          user-select: none;
+          letter-spacing: -0.05em;
+        }
+
+        .news-cover-lockup {
+          position: relative;
+          z-index: 1;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 8px 14px 8px 10px;
+          border-radius: 12px;
+          background: var(--bg-card);
+          border: 1px solid var(--border-subtle);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+          max-width: 100%;
+        }
+
+        [data-theme='dark'] .news-cover-lockup {
+          background: rgba(24, 24, 28, 0.85);
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        }
+
+        .news-cover-source {
+          font-size: 0.84rem;
+          font-weight: 600;
+          color: var(--text-primary);
+          line-height: 1.25;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 190px;
+        }
+
+        .news-cover-category {
+          font-size: 0.72rem;
+          color: var(--text-secondary);
+          line-height: 1.25;
+          white-space: nowrap;
         }
 
         /* ── News Hero Layout & Lead Story Card ── */
@@ -579,7 +715,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                   }}
                   whileHover={{ y: -3, transition: { duration: 0.18 } }}
                 >
-                  <ArticleImage image_url={article.image_url} category={article.category} title={article.title} size="lg" />
+                  <ArticleImage image_url={article.image_url} category={article.category} title={article.title} source={article.source} articleUrl={article.url} size="lg" />
                   <div className="top-card-body">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <span className="mono-badge">
@@ -656,7 +792,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                   className="news-card"
                   onClick={() => trackView(article.slug)}
                 >
-                  <ArticleImage image_url={article.image_url} category={article.category} title={article.title} size="sm" />
+                  <ArticleImage image_url={article.image_url} category={article.category} title={article.title} source={article.source} articleUrl={article.url} size="sm" />
                   <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <span className="mono-badge">

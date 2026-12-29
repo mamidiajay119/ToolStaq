@@ -5,7 +5,6 @@ import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, X, ChevronRight, ArrowRight } from 'lucide-react';
-import RotatingBrandGrid from '@/components/home/RotatingBrandGrid';
 import ToolLogo from '@/components/tools/ToolLogo';
 
 export interface HeroSearchTool {
@@ -135,12 +134,12 @@ export default function HeroSection({
           background: transparent;
           border: none;
           border-radius: 0;
-          padding: 3rem 0 2.25rem;
+          padding: 4.75rem 0 4.5rem;
           box-shadow: none;
           overflow: visible;
         }
         @media (max-width: 640px) {
-          .hero-card { padding: 2rem 0 1.75rem; }
+          .hero-card { padding: 3rem 0 2.75rem; }
         }
 
         .hero-bg-clip {
@@ -243,18 +242,14 @@ export default function HeroSection({
           width: 100%;
           background: var(--bg-card);
           border: 1px solid rgba(15, 23, 42, 0.14);
-          border-radius: 14px;
-          padding: 6px 6px 6px 16px;
+          border-radius: 12px;
+          padding: 4px 4px 4px 14px;
           box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
           transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
         }
         .hero-search-form:focus-within {
-          border-color: var(--accent-primary);
-          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18), 0 10px 28px rgba(15, 23, 42, 0.08);
-        }
-        .hero-search-form:has(.hero-search-field:focus-visible) {
-          outline: 2px solid var(--accent-primary);
-          outline-offset: 2px;
+          border-color: rgba(15, 23, 42, 0.38);
+          box-shadow: 0 6px 24px rgba(15, 23, 42, 0.09);
         }
         [data-theme='dark'] .hero-search-form {
           background: var(--bg-card);
@@ -262,9 +257,9 @@ export default function HeroSection({
           box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
         }
         [data-theme='dark'] .hero-search-form:focus-within {
-          border-color: var(--accent-primary);
+          border-color: #52525B;
           background: var(--bg-card-hover);
-          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2), 0 12px 32px rgba(0, 0, 0, 0.45);
+          box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
         }
 
         .hero-search-field {
@@ -274,8 +269,8 @@ export default function HeroSection({
           background: transparent;
           color: var(--text-primary);
           font-family: inherit;
-          font-size: 0.95rem;
-          padding: 8px 10px;
+          font-size: 0.9rem;
+          padding: 6px 8px;
           outline: none;
         }
         .hero-search-field::placeholder {
@@ -287,9 +282,9 @@ export default function HeroSection({
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          width: 32px;
-          height: 32px;
-          border-radius: 8px;
+          width: 28px;
+          height: 28px;
+          border-radius: 7px;
           border: none;
           background: transparent;
           color: var(--text-secondary);
@@ -312,13 +307,13 @@ export default function HeroSection({
           align-items: center;
           justify-content: center;
           gap: 6px;
-          height: 40px;
-          padding: 0 18px;
-          border-radius: 10px;
+          height: 34px;
+          padding: 0 15px;
+          border-radius: 9px;
           border: none;
           background: var(--accent-primary);
           color: #ffffff;
-          font-size: 0.875rem;
+          font-size: 0.84rem;
           font-weight: 600;
           cursor: pointer;
           flex-shrink: 0;
@@ -395,8 +390,8 @@ export default function HeroSection({
           justify-content: center;
           flex-wrap: wrap;
           gap: 8px;
-          margin-bottom: 1.75rem;
-          max-width: 680px;
+          margin-bottom: 2rem;
+          max-width: 780px;
         }
 
         .hero-quick-label {
@@ -450,7 +445,7 @@ export default function HeroSection({
           justify-content: center;
           gap: 12px;
           flex-wrap: wrap;
-          margin-bottom: 1.75rem;
+          margin-bottom: 0;
         }
 
         .sr-only {
@@ -651,7 +646,7 @@ export default function HeroSection({
                 className="hero-quick-row"
               >
                 <span className="hero-quick-label">Quick jump:</span>
-                {quickCategories.map((item) => (
+                {quickCategories.slice(0, 5).map((item) => (
                   <Link
                     key={item.slug}
                     href={`/category/${item.slug}`}
@@ -708,11 +703,6 @@ export default function HeroSection({
                 Submit AI tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
               </Link>
             </motion.div>
-          </div>
-
-          {/* Live Rotating Brand Matrix Bar */}
-          <div style={{ position: 'relative', zIndex: 2, marginTop: '0.5rem' }}>
-            <RotatingBrandGrid />
           </div>
         </div>
       </div>

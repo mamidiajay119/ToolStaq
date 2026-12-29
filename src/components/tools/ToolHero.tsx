@@ -98,7 +98,7 @@ export default function ToolHero({
               </span>
             )}
             {isNew && (
-              <span className="monochrome-pill-badge">
+              <span className="badge-new">
                 <span>New</span>
               </span>
             )}
