@@ -41,7 +41,7 @@ export default function ToolCard({ tool, hideRecommendedBadge = false }: ToolCar
                 </span>
               )}
               {tool.is_new && (
-                <span className="monochrome-pill-badge-sm">
+                <span className="badge-new">
                   New
                 </span>
               )}

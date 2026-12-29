@@ -5,6 +5,15 @@ import { Resend } from 'resend';
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
 export async function submitContactForm(prevState: any, formData: FormData) {
   const name = formData.get('name')?.toString().trim();
   const email = formData.get('email')?.toString().trim();
@@ -30,21 +39,38 @@ export async function submitContactForm(prevState: any, formData: FormData) {
 
   try {
     if (resend) {
-      await resend.emails.send({
-        from: 'ToolStaq Contact Form <onboarding@resend.dev>',
+      const fromAddress = process.env.RESEND_FROM_EMAIL || 'toolstaq Contact <contact@toolstaq.com>';
+      const { error: emailError } = await resend.emails.send({
+        from: fromAddress,
         to: 'contactus@toolstaq.com',
         replyTo: email,
         subject: `[ToolStaq Contact] ${subject}`,
+        text: [
+          'New Contact Us Message',
+          '',
+          `From: ${name} <${email}>`,
+          `Subject: ${subject}`,
+          '',
+          message,
+        ].join('\n'),
         html: `
           <div style="font-family: sans-serif; padding: 20px; line-height: 1.6; color: #1e293b;">
             <h2>New Contact Us Message</h2>
-            <p><strong>From:</strong> ${name} (&lt;${email}&gt;)</p>
-            <p><strong>Subject:</strong> ${subject}</p>
+            <p><strong>From:</strong> ${escapeHtml(name)} (&lt;${escapeHtml(email)}&gt;)</p>
+            <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-            <p style="white-space: pre-wrap;">${message}</p>
+            <p style="white-space: pre-wrap;">${escapeHtml(message)}</p>
           </div>
         `,
       });
+
+      if (emailError) {
+        console.error("Resend contact form error:", emailError);
+        return {
+          success: false,
+          error: "Unable to deliver your message right now. Please try again shortly.",
+        };
+      }
     }
 
     console.log("=== NEW CONTACT FORM SUBMISSION TO contactus@toolstaq.com ===");

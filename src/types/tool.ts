@@ -1,4 +1,5 @@
 export interface Tool {
+  id?: number;
   slug: string;
   tool_name: string;
   url: string;
@@ -32,6 +33,7 @@ export interface Tool {
   pricing_details?: string;
   is_recommended?: boolean;
   is_new?: boolean;
+  created_at?: string;
 }
 
 export interface ToolsData {

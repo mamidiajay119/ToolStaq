@@ -93,13 +93,13 @@ export default function NewsletterForm() {
           placeholder="Enter your email address"
           aria-label="Email address"
           autoComplete="email"
+          className="newsletter-email-input"
           style={{
             flex: '1 1 240px',
             padding: '8px 14px',
             fontSize: '0.85rem',
             borderRadius: '10px',
             background: 'var(--bg-primary)',
-            border: 'var(--border-width, 1px) solid var(--border-subtle)',
             color: 'var(--text-primary)',
           }}
         />
