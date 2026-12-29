@@ -164,7 +164,7 @@ export default function PrivacyPage() {
 
           <h2>3. Data Sharing &amp; Third Parties</h2>
           <p>
-            We do not sell, rent, or trade your personal data to third parties. We may share anonymous aggregated usage statistics or utilize secure hosting and infrastructure providers (such as Vercel and Cloudflare) strictly to operate the Service.
+            We do not sell, rent, or trade your personal data to third parties. We may share anonymous aggregated usage statistics or utilize secure hosting and infrastructure providers (such as Cloudflare) strictly to operate the Service.
           </p>
 
           <h2>4. Data Retention &amp; Rights</h2>
