@@ -319,8 +319,11 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           transition: border-color 150ms ease, box-shadow 150ms ease;
         }
         .news-search-bar:focus {
-          border-color: var(--accent-primary);
-          box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15);
+          outline: none;
+          border-color: rgba(15, 23, 42, 0.38);
+        }
+        [data-theme='dark'] .news-search-bar:focus {
+          border-color: #52525B;
         }
 
         .news-vertical-marquee {

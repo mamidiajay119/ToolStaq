@@ -225,8 +225,11 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
           transition: border-color 150ms ease, box-shadow 150ms ease;
         }
         .provider-search-bar:focus {
-          border-color: var(--accent-primary);
-          box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.18);
+          outline: none;
+          border-color: rgba(15, 23, 42, 0.38);
+        }
+        [data-theme='dark'] .provider-search-bar:focus {
+          border-color: #52525B;
         }
       `}</style>
 
