@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Tool } from '@/types/tool';
 import { supabase } from './supabase';
 
@@ -171,7 +172,8 @@ export async function getAllTools(): Promise<Tool[]> {
   return fetchAllToolsRaw();
 }
 
-export async function getToolBySlug(slug: string): Promise<Tool | undefined> {
+// Per-request memoized so generateMetadata() and ToolPage() share a single Supabase query
+export const getToolBySlug = cache(async (slug: string): Promise<Tool | undefined> => {
   const { data: dbTool, error } = await supabase
     .from('tools')
     .select('*')
@@ -183,7 +185,7 @@ export async function getToolBySlug(slug: string): Promise<Tool | undefined> {
     return undefined;
   }
   return dbTool ? normalizeTool(dbTool) : undefined;
-}
+});
 
 // Targeted lookup by tool_name — used for alternatives panel on detail pages.
 // Avoids fetching all 2,669 tools just to find 3 alternatives.
