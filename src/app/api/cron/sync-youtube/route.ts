@@ -1,7 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getServiceRoleClient } from '@/lib/supabase';
-import { searchBestToolVideo, YouTubeQuotaError } from '@/lib/youtube';
+import { searchTopToolVideos, YouTubeQuotaError } from '@/lib/youtube';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +13,7 @@ const REFRESH_AGE_DAYS = 60;
 interface ToolCandidate {
   slug: string;
   tool_name: string;
+  url: string;
   primary_category: string;
   is_recommended: boolean | null;
   is_new: boolean | null;
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
     while (queue.length < limit) {
       const { data: toolsChunk, error } = await client
         .from('tools')
-        .select('slug, tool_name, primary_category, is_recommended, is_new')
+        .select('slug, tool_name, url, primary_category, is_recommended, is_new')
         .order('is_recommended', { ascending: false, nullsFirst: false })
         .order('is_new', { ascending: false, nullsFirst: false })
         .order('tool_name', { ascending: true })
@@ -116,7 +117,7 @@ export async function GET(request: NextRequest) {
         const slugs = staleRows.map((r) => r.tool_slug);
         const { data: toolMeta } = await client
           .from('tools')
-          .select('slug, tool_name, primary_category, is_recommended, is_new')
+          .select('slug, tool_name, url, primary_category, is_recommended, is_new')
           .in('slug', slugs);
 
         const bySlug = new Map((toolMeta ?? []).map((t) => [t.slug, t as ToolCandidate]));
@@ -144,7 +145,20 @@ export async function GET(request: NextRequest) {
     for (const tool of queue) {
       const nowIso = new Date().toISOString();
       try {
-        const best = await searchBestToolVideo(tool, youtubeApiKey);
+        const videos = await searchTopToolVideos(tool, youtubeApiKey, 3);
+        const best = videos[0];
+        const extraVideos = videos.slice(1).map((v) => ({
+          video_id: v.videoId,
+          title: v.title,
+          channel_title: v.channelTitle,
+          published_at: v.publishedAt,
+          duration_seconds: v.durationSeconds,
+          view_count: v.viewCount,
+          like_count: v.likeCount,
+          thumbnail_url: v.thumbnailUrl,
+          relevance_score: v.relevanceScore,
+          is_official: v.isOfficial,
+        }));
 
         if (best) {
           const { error: upsertErr } = await client
@@ -162,6 +176,7 @@ export async function GET(request: NextRequest) {
                 like_count: best.likeCount,
                 thumbnail_url: best.thumbnailUrl,
                 relevance_score: best.relevanceScore,
+                extra_videos: extraVideos,
                 status: 'ok',
                 last_error: null,
                 last_synced_at: nowIso,
@@ -187,6 +202,7 @@ export async function GET(request: NextRequest) {
                 like_count: null,
                 thumbnail_url: null,
                 relevance_score: 0,
+                extra_videos: [],
                 status: 'none',
                 last_error: null,
                 last_synced_at: nowIso,

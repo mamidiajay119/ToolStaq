@@ -1,10 +1,11 @@
 import { supabase } from './supabase';
-import type { ToolVideo } from '@/types/youtube';
+import type { ToolVideo, ToolVideoItem } from '@/types/youtube';
 
 const YT_API_BASE = 'https://www.googleapis.com/youtube/v3';
 const MIN_DURATION_SECONDS = 90; // Exclude YouTube Shorts / tiny teasers
-const MAX_DURATION_SECONDS = 45 * 60; // Exclude multi-hour livestreams
-const MIN_RELEVANCE_SCORE = 45;
+const MAX_DURATION_SECONDS = 60 * 60; // Exclude multi-hour livestreams
+const MIN_RELEVANCE_SCORE = 55;
+const MAX_VIDEOS_PER_TOOL = 3;
 
 export class YouTubeQuotaError extends Error {
   constructor(message: string) {
@@ -23,6 +24,7 @@ export interface YouTubeVideoCandidate {
   likeCount: number;
   thumbnailUrl: string;
   relevanceScore: number;
+  isOfficial: boolean;
 }
 
 // ── Formatters ────────────────────────────────────────────────
@@ -61,88 +63,169 @@ export function formatViewCount(views: number | null | undefined): string {
   return `${views} views`;
 }
 
-// ── Relevance Scoring ─────────────────────────────────────────
+// ── Relevance, Official Channel & Popularity Scoring ──────────
 
-const INTENT_KEYWORDS = [
+function normalizeAlphaNum(str: string): string {
+  return str.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function getDomainBrand(urlStr?: string): string {
+  if (!urlStr) return '';
+  try {
+    const host = new URL(urlStr.startsWith('http') ? urlStr : `https://${urlStr}`).hostname
+      .replace(/^www\./, '')
+      .toLowerCase();
+    const parts = host.split('.');
+    const root = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+    return normalizeAlphaNum(root || '');
+  } catch {
+    return '';
+  }
+}
+
+function isOfficialChannel(channelTitle: string, toolName: string, toolUrl?: string): boolean {
+  const ch = normalizeAlphaNum(channelTitle);
+  const name = normalizeAlphaNum(toolName);
+  const brand = getDomainBrand(toolUrl);
+
+  if (!ch || ch.length < 3) return false;
+  if (name.length >= 4 && (ch === name || ch === `${name}ai` || ch === `${name}official`)) {
+    return true;
+  }
+  if (brand.length >= 4 && (ch === brand || ch === `${brand}ai` || ch === `${brand}official`)) {
+    return true;
+  }
+  // e.g. "Adobe" channel for "Adobe Firefly" / "Adobe Premiere Pro"
+  const firstWord = normalizeAlphaNum(toolName.split(/\s+/)[0] || '');
+  if (firstWord.length >= 4 && ch === firstWord && brand === firstWord) {
+    return true;
+  }
+  return false;
+}
+
+const CORE_TUTORIAL_PHRASES = [
   'tutorial',
+  'for beginners',
+  'how to use',
   'walkthrough',
+  'full course',
+  'complete guide',
+  'getting started',
+  'beginner',
+  'crash course',
+  'explained',
+  'overview',
   'review',
   'demo',
-  'guide',
-  'how to',
-  'benchmark',
-  'explained',
-  'full course',
-  'getting started',
+];
+
+const SPAM_OR_NICHE_CLICKBAIT = [
+  '#shorts',
+  '#short',
+  'make money',
+  '$1000',
+  '$10,000',
+  'faceless',
+  'ai anime',
+  'viral video',
+  'passive income',
+  'side hustle',
+  'get rich',
 ];
 
 function scoreCandidate(params: {
   toolName: string;
+  toolUrl?: string;
   primaryCategory: string;
   title: string;
   description: string;
+  channelTitle: string;
   publishedAt: string;
   durationSeconds: number;
   viewCount: number;
   likeCount: number;
-}): number {
+}): { score: number; isOfficial: boolean } {
   const nameLower = params.toolName.toLowerCase().trim();
   const titleLower = params.title.toLowerCase();
-  const descHead = params.description.slice(0, 300).toLowerCase();
+  const descHead = params.description.slice(0, 350).toLowerCase();
 
-  // Hard filters: Shorts or livestreams
-  if (params.durationSeconds < MIN_DURATION_SECONDS || params.durationSeconds > MAX_DURATION_SECONDS) {
-    return -1;
+  // Hard filters: Shorts, livestreams, or obvious clickbait spam
+  if (
+    params.durationSeconds < MIN_DURATION_SECONDS ||
+    params.durationSeconds > MAX_DURATION_SECONDS
+  ) {
+    return { score: -1, isOfficial: false };
   }
-  if (titleLower.includes('#shorts') || titleLower.includes('#short')) {
-    return -1;
+  if (SPAM_OR_NICHE_CLICKBAIT.some((bad) => titleLower.includes(bad))) {
+    return { score: -1, isOfficial: false };
+  }
+
+  const official = isOfficialChannel(params.channelTitle, params.toolName, params.toolUrl);
+
+  // Tool name MUST appear in title (or description if it's the official channel)
+  const inTitle = titleLower.includes(nameLower);
+  const inDesc = descHead.includes(nameLower);
+  if (!inTitle && !(official && inDesc)) {
+    return { score: -1, isOfficial: official };
   }
 
   let score = 0;
 
-  // 1. Tool name presence (required in either title or top of description)
-  const inTitle = titleLower.includes(nameLower);
-  const inDesc = descHead.includes(nameLower);
-  if (!inTitle && !inDesc) {
-    return -1;
-  }
-  if (inTitle) score += 40;
-  else if (inDesc) score += 15;
+  // 1. Official channel priority boost
+  if (official) score += 35;
 
-  // 2. Tutorial / review / walkthrough intent in title
-  if (INTENT_KEYWORDS.some((kw) => titleLower.includes(kw))) {
+  // 2. Title focus: exact tool name in title + starts with or focuses directly on the tool
+  if (inTitle) score += 30;
+  if (
+    titleLower.startsWith(nameLower) ||
+    titleLower.includes(`how to use ${nameLower}`) ||
+    titleLower.includes(`${nameLower} tutorial`) ||
+    titleLower.includes(`${nameLower} for beginners`) ||
+    titleLower.includes(`${nameLower} walkthrough`) ||
+    titleLower.includes(`${nameLower} review`)
+  ) {
+    score += 20;
+  }
+
+  // Penalize multi-tool combo videos where this tool is only a side ingredient (e.g. "with X & Y")
+  if (
+    !official &&
+    (titleLower.includes(`with ${nameLower} &`) ||
+      titleLower.includes(`with ${nameLower} +`) ||
+      titleLower.includes(`using ${nameLower} and `))
+  ) {
+    score -= 25;
+  }
+
+  // 3. Core tutorial / walkthrough / review intent in title
+  if (CORE_TUTORIAL_PHRASES.some((kw) => titleLower.includes(kw))) {
     score += 15;
   }
 
-  // 3. AI / category relevance signal (guards against generic names like "Jan", "Warp", "Flux")
-  const catWord = params.primaryCategory.replace(/^AI\s+/i, '').toLowerCase().split(/\s+/)[0] || '';
-  if (
-    titleLower.includes('ai') ||
-    descHead.includes('ai') ||
-    (catWord.length >= 4 && (titleLower.includes(catWord) || descHead.includes(catWord)))
-  ) {
-    score += 10;
-  }
+  // 4. Strong popularity weighting (popular tutorials win over tiny niche uploads)
+  if (params.viewCount >= 1_000_000) score += 35;
+  else if (params.viewCount >= 250_000) score += 28;
+  else if (params.viewCount >= 50_000) score += 22;
+  else if (params.viewCount >= 10_000) score += 15;
+  else if (params.viewCount >= 2_000) score += 8;
+  else if (params.viewCount < 500 && !official) score -= 15;
 
-  // 4. Recency (AI tools evolve rapidly)
-  const publishedMs = new Date(params.publishedAt).getTime();
-  if (!Number.isNaN(publishedMs)) {
-    const ageMonths = (Date.now() - publishedMs) / (1000 * 60 * 60 * 24 * 30);
-    if (ageMonths <= 6) score += 20;
-    else if (ageMonths <= 18) score += 12;
-    else if (ageMonths <= 30) score += 5;
-  }
-
-  // 5. Community validation (views & like ratio)
-  if (params.viewCount >= 10_000) score += 15;
-  else if (params.viewCount >= 1_000) score += 8;
-  else if (params.viewCount < 200) score -= 10;
-
-  if (params.viewCount >= 500 && params.likeCount / params.viewCount >= 0.02) {
+  // Like-to-view quality signal
+  if (params.viewCount >= 1_000 && params.likeCount / params.viewCount >= 0.02) {
     score += 5;
   }
 
-  return score;
+  // 5. Balanced recency (prefer current UIs without overriding popularity)
+  const publishedMs = new Date(params.publishedAt).getTime();
+  if (!Number.isNaN(publishedMs)) {
+    const ageMonths = (Date.now() - publishedMs) / (1000 * 60 * 60 * 24 * 30);
+    if (ageMonths <= 12) score += 12;
+    else if (ageMonths <= 24) score += 8;
+    else if (ageMonths <= 36) score += 3;
+    else if (ageMonths > 48) score -= 10;
+  }
+
+  return { score, isOfficial: official };
 }
 
 // ── YouTube Data API v3 Client ────────────────────────────────
@@ -174,21 +257,24 @@ interface YTVideosResponse {
 }
 
 /**
- * Searches YouTube for the best tutorial/walkthrough/review video for a given tool.
- * Costs 101 YouTube API units (100 for search.list + 1 for videos.list).
- * Returns null if no candidate passes strict quality & relevance thresholds.
+ * Searches YouTube for up to 3 top tutorial/walkthrough/official videos for a tool.
+ * Costs 101 YouTube API units total (100 for search.list maxResults=10 + 1 for videos.list).
  */
-export async function searchBestToolVideo(
-  tool: { tool_name: string; primary_category: string },
-  apiKey: string
-): Promise<YouTubeVideoCandidate | null> {
-  const query = `"${tool.tool_name}" AI (tutorial OR walkthrough OR review OR demo)`;
+export async function searchTopToolVideos(
+  tool: { tool_name: string; url?: string; primary_category: string },
+  apiKey: string,
+  maxVideos = MAX_VIDEOS_PER_TOOL
+): Promise<YouTubeVideoCandidate[]> {
+  const needsAiDisambiguator = tool.tool_name.trim().length <= 6;
+  const query = needsAiDisambiguator
+    ? `"${tool.tool_name}" AI tutorial OR walkthrough OR "how to use"`
+    : `"${tool.tool_name}" tutorial OR walkthrough OR "how to use" OR review`;
 
   const searchUrl = new URL(`${YT_API_BASE}/search`);
   searchUrl.searchParams.set('part', 'id');
   searchUrl.searchParams.set('type', 'video');
   searchUrl.searchParams.set('q', query);
-  searchUrl.searchParams.set('maxResults', '5');
+  searchUrl.searchParams.set('maxResults', '10');
   searchUrl.searchParams.set('order', 'relevance');
   searchUrl.searchParams.set('videoEmbeddable', 'true');
   searchUrl.searchParams.set('videoSyndicated', 'true');
@@ -212,9 +298,9 @@ export async function searchBestToolVideo(
     .map((item) => item.id?.videoId)
     .filter((id): id is string => Boolean(id));
 
-  if (videoIds.length === 0) return null;
+  if (videoIds.length === 0) return [];
 
-  // Enrich all 5 candidates in 1 API unit
+  // Enrich all 10 candidates in 1 API unit
   const videosUrl = new URL(`${YT_API_BASE}/videos`);
   videosUrl.searchParams.set('part', 'snippet,contentDetails,statistics,status');
   videosUrl.searchParams.set('id', videoIds.join(','));
@@ -232,7 +318,7 @@ export async function searchBestToolVideo(
     throw new Error(`YouTube videos.list error: ${msg}`);
   }
 
-  let best: YouTubeVideoCandidate | null = null;
+  const scored: YouTubeVideoCandidate[] = [];
 
   for (const item of videosJson.items ?? []) {
     if (item.status?.embeddable === false || item.status?.privacyStatus !== 'public') {
@@ -249,11 +335,13 @@ export async function searchBestToolVideo(
 
     if (!title || !publishedAt) continue;
 
-    const score = scoreCandidate({
+    const { score, isOfficial } = scoreCandidate({
       toolName: tool.tool_name,
+      toolUrl: tool.url,
       primaryCategory: tool.primary_category || '',
       title,
       description,
+      channelTitle,
       publishedAt,
       durationSeconds,
       viewCount,
@@ -267,22 +355,56 @@ export async function searchBestToolVideo(
       item.snippet?.thumbnails?.medium?.url ||
       `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`;
 
-    if (!best || score > best.relevanceScore) {
-      best = {
-        videoId: item.id,
-        title,
-        channelTitle,
-        publishedAt,
-        durationSeconds,
-        viewCount,
-        likeCount,
-        thumbnailUrl,
-        relevanceScore: score,
-      };
-    }
+    scored.push({
+      videoId: item.id,
+      title,
+      channelTitle,
+      publishedAt,
+      durationSeconds,
+      viewCount,
+      likeCount,
+      thumbnailUrl,
+      relevanceScore: score,
+      isOfficial,
+    });
   }
 
-  return best;
+  // Sort by highest score, then highest view count
+  scored.sort((a, b) => b.relevanceScore - a.relevanceScore || b.viewCount - a.viewCount);
+
+  // Pick up to 3 videos with channel diversity (allow multiple from official channel)
+  const selected: YouTubeVideoCandidate[] = [];
+  const seenChannels = new Set<string>();
+
+  for (const cand of scored) {
+    const chKey = cand.channelTitle.toLowerCase();
+    if (!cand.isOfficial && seenChannels.has(chKey)) continue;
+    selected.push(cand);
+    seenChannels.add(chKey);
+    if (selected.length >= maxVideos) break;
+  }
+
+  return selected;
+}
+
+/** Normalizes primary + extra_videos into a unified array of up to 3 ToolVideoItem entries */
+export function getAllToolVideoItems(video: ToolVideo | null): ToolVideoItem[] {
+  if (!video || !video.video_id) return [];
+  const primary: ToolVideoItem = {
+    video_id: video.video_id,
+    title: video.title || `${video.tool_name} Tutorial`,
+    channel_title: video.channel_title || '',
+    published_at: video.published_at,
+    duration_seconds: video.duration_seconds,
+    view_count: video.view_count,
+    like_count: video.like_count,
+    thumbnail_url: video.thumbnail_url,
+    relevance_score: video.relevance_score,
+  };
+  const extras = Array.isArray(video.extra_videos)
+    ? video.extra_videos.filter((v) => v && v.video_id && v.video_id !== video.video_id)
+    : [];
+  return [primary, ...extras].slice(0, MAX_VIDEOS_PER_TOOL);
 }
 
 // ── Supabase Read Helper (Safe before migration is applied) ───
