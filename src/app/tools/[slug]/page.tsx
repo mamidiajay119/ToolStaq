@@ -5,7 +5,7 @@ import {
   Zap, Globe, ChevronRight,
   Code2, Lock, Gift, RefreshCw, Users, ArrowRight, Shield
 } from 'lucide-react';
-import { getAllSlugs, getToolBySlug, getPricingLabel, slugifyCategory, getToolDescription, getToolsByNames, getInitialUpvotes } from '@/lib/tools';
+import { getToolBySlug, getPricingLabel, slugifyCategory, getToolDescription, getToolsByNames, getInitialUpvotes } from '@/lib/tools';
 import type { Tool } from '@/types/tool';
 import ToolCard from '@/components/tools/ToolCard';
 import ToolHero from '@/components/tools/ToolHero';
@@ -17,10 +17,8 @@ import { getToolVideoBySlug, toIso8601Duration } from '@/lib/youtube';
 import { getAbsoluteUrl, getOgImageUrl } from '@/lib/siteConfig';
 import { urlToFaviconSrc } from '@/lib/favicon';
 
-export async function generateStaticParams() {
-  const slugs = await getAllSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
+// Render dynamically so daily GitHub health & YouTube video syncs appear immediately without rebuilds.
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
