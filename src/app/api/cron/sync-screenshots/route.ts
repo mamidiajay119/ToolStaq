@@ -8,9 +8,9 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-// 10 tools/day stays safely under Browserless free units & Worker execution limits
-const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 15;
+// 15 tools per run × 2 daily runs = 30/day (~900/month, safely under 1,000 free Browserless units)
+const DEFAULT_LIMIT = 15;
+const MAX_LIMIT = 20;
 const REFRESH_AGE_DAYS = 90;
 const MAX_FAILURES = 3;
 
