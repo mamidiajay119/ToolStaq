@@ -387,6 +387,77 @@ export async function searchTopToolVideos(
   return selected;
 }
 
+/**
+ * Cheaply refreshes metadata (title, channel, views, likes, duration, embeddable)
+ * for up to 50 video IDs per API unit via videos.list.
+ * Keeps cached YouTube metadata compliant with YouTube's 30-day refresh requirement.
+ */
+export async function refreshVideoMetadataBatch(
+  videoIds: string[],
+  apiKey: string
+): Promise<Map<string, {
+  title: string;
+  channelTitle: string;
+  publishedAt: string;
+  durationSeconds: number;
+  viewCount: number;
+  likeCount: number;
+  thumbnailUrl: string;
+}>> {
+  const result = new Map<
+    string,
+    {
+      title: string;
+      channelTitle: string;
+      publishedAt: string;
+      durationSeconds: number;
+      viewCount: number;
+      likeCount: number;
+      thumbnailUrl: string;
+    }
+  >();
+
+  for (let i = 0; i < videoIds.length; i += 50) {
+    const chunk = videoIds.slice(i, i + 50);
+    const videosUrl = new URL(`${YT_API_BASE}/videos`);
+    videosUrl.searchParams.set('part', 'snippet,contentDetails,statistics,status');
+    videosUrl.searchParams.set('id', chunk.join(','));
+    videosUrl.searchParams.set('key', apiKey);
+
+    const res = await fetch(videosUrl.toString());
+    const json = (await res.json()) as YTVideosResponse;
+
+    if (!res.ok) {
+      const reason = json.error?.errors?.[0]?.reason || '';
+      const msg = json.error?.message || `HTTP ${res.status}`;
+      if (reason === 'quotaExceeded' || reason === 'dailyLimitExceeded') {
+        throw new YouTubeQuotaError(msg);
+      }
+      throw new Error(`YouTube videos.list refresh error: ${msg}`);
+    }
+
+    for (const item of json.items ?? []) {
+      if (item.status?.embeddable === false || item.status?.privacyStatus !== 'public') {
+        continue;
+      }
+      result.set(item.id, {
+        title: item.snippet?.title?.trim() || '',
+        channelTitle: item.snippet?.channelTitle?.trim() || '',
+        publishedAt: item.snippet?.publishedAt || '',
+        durationSeconds: parseIso8601Duration(item.contentDetails?.duration),
+        viewCount: Number(item.statistics?.viewCount || 0),
+        likeCount: Number(item.statistics?.likeCount || 0),
+        thumbnailUrl:
+          item.snippet?.thumbnails?.high?.url ||
+          item.snippet?.thumbnails?.medium?.url ||
+          `https://i.ytimg.com/vi/${item.id}/hqdefault.jpg`,
+      });
+    }
+  }
+
+  return result;
+}
+
 /** Normalizes primary + extra_videos into a unified array of up to 3 ToolVideoItem entries */
 export function getAllToolVideoItems(video: ToolVideo | null): ToolVideoItem[] {
   if (!video || !video.video_id) return [];

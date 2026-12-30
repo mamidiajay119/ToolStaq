@@ -222,6 +222,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 </>
               )}
 
+              {/* Tutorials & Walkthroughs — right after Overview/Focus Area for immediate visual evaluation */}
+              {toolVideo && (
+                <>
+                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
+                  <ToolVideoCard video={toolVideo} toolName={tool.tool_name} embedded />
+                </>
+              )}
+
               {/* Core Features */}
               {(tool.core_features_rich || tool.core_features.length > 0) && (
                 <>
@@ -346,9 +354,6 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               )}
 
             </div>
-
-            {/* Verified YouTube Tutorial / Walkthrough (click-to-play facade) */}
-            {toolVideo && <ToolVideoCard video={toolVideo} toolName={tool.tool_name} />}
           </div>
 
           {/* ── Sidebar ── */}

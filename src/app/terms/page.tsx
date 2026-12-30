@@ -159,6 +159,12 @@ export default function TermsPage() {
             <li>We do not warrant, endorse, or guarantee the accuracy, completeness, or safety of any external services.</li>
             <li>Any transaction, subscription, or registration you perform on an external website is strictly between you and that third-party provider. <span className="brand-text">toolstaq</span> assumes no liability whatsoever for any damage, loss, or transaction failure resulting from your use of external software.</li>
           </ul>
+          <p>
+            Certain pages on <span className="brand-text">toolstaq</span> use YouTube API Services to surface and embed public tutorial and review videos. By using these features, you agree to be bound by the{' '}
+            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className="policy-link">
+              YouTube Terms of Service
+            </a>.
+          </p>
 
           <h2>3. User Submissions</h2>
           <p>

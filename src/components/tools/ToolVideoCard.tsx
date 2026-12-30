@@ -13,9 +13,10 @@ import { formatRelativeDate } from '@/lib/github';
 interface ToolVideoCardProps {
   video: ToolVideo;
   toolName: string;
+  embedded?: boolean;
 }
 
-export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
+export default function ToolVideoCard({ video, toolName, embedded = false }: ToolVideoCardProps) {
   const items = getAllToolVideoItems(video);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -32,12 +33,16 @@ export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
 
   return (
     <section
-      style={{
-        background: 'var(--bg-card)',
-        border: 'var(--border-width, 1px) solid var(--border-subtle)',
-        borderRadius: '16px',
-        padding: '1.75rem 2rem',
-      }}
+      style={
+        embedded
+          ? { padding: '1.75rem 2rem' }
+          : {
+              background: 'var(--bg-card)',
+              border: 'var(--border-width, 1px) solid var(--border-subtle)',
+              borderRadius: '16px',
+              padding: '1.75rem 2rem',
+            }
+      }
     >
       {/* Header */}
       <div
@@ -235,16 +240,16 @@ export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
         </div>
       </div>
 
-      {/* Additional Videos Switcher (when 2–3 videos are available) */}
+      {/* Additional Videos Switcher (vertical cards: big 16:9 thumbnail + content below) */}
       {items.length > 1 && (
         <div
           style={{
-            marginTop: '1.25rem',
-            paddingTop: '1.15rem',
+            marginTop: '1.35rem',
+            paddingTop: '1.25rem',
             borderTop: '1px solid var(--border-subtle)',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-            gap: '10px',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '14px',
           }}
         >
           {items.map((item, idx) => {
@@ -264,25 +269,24 @@ export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
                 }}
                 style={{
                   display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '10px',
-                  padding: '8px',
-                  borderRadius: '10px',
+                  flexDirection: 'column',
+                  padding: 0,
+                  borderRadius: '12px',
+                  overflow: 'hidden',
                   textAlign: 'left',
                   cursor: 'pointer',
-                  background: isSelected ? 'var(--bg-secondary)' : 'transparent',
-                  border: `1px solid ${isSelected ? 'var(--text-primary)' : 'var(--border-subtle)'}`,
-                  transition: 'border-color 150ms ease, background 150ms ease',
+                  background: isSelected ? 'var(--bg-secondary)' : 'var(--bg-card)',
+                  border: `1.5px solid ${isSelected ? 'var(--text-primary)' : 'var(--border-subtle)'}`,
+                  transition: 'border-color 150ms ease, background 150ms ease, transform 150ms ease',
                 }}
               >
+                {/* Full-width 16:9 Thumbnail */}
                 <div
                   style={{
                     position: 'relative',
-                    width: '84px',
+                    width: '100%',
                     aspectRatio: '16 / 9',
-                    borderRadius: '6px',
                     overflow: 'hidden',
-                    flexShrink: 0,
                     background: '#0a0a0a',
                   }}
                 >
@@ -290,19 +294,46 @@ export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
                     src={thumb}
                     alt={item.title}
                     loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      filter: isSelected ? 'brightness(0.95)' : 'brightness(0.88)',
+                    }}
                   />
+                  {isSelected && (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        left: '8px',
+                        top: '8px',
+                        padding: '2px 7px',
+                        borderRadius: '6px',
+                        background: 'rgba(0, 0, 0, 0.8)',
+                        color: '#ffffff',
+                        fontSize: '0.66rem',
+                        fontWeight: 500,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <Play size={9} fill="#ffffff" /> Selected
+                    </span>
+                  )}
                   {dur && (
                     <span
                       style={{
                         position: 'absolute',
-                        right: '3px',
-                        bottom: '3px',
-                        padding: '1px 4px',
-                        borderRadius: '4px',
-                        background: 'rgba(0,0,0,0.82)',
-                        color: '#fff',
-                        fontSize: '0.62rem',
+                        right: '8px',
+                        bottom: '8px',
+                        padding: '2px 6px',
+                        borderRadius: '5px',
+                        background: 'rgba(0, 0, 0, 0.82)',
+                        color: '#ffffff',
+                        fontSize: '0.68rem',
+                        fontWeight: 500,
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -311,14 +342,23 @@ export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
                   )}
                 </div>
 
-                <div style={{ minWidth: 0, flex: 1 }}>
+                {/* Title & Channel Metadata Below */}
+                <div
+                  style={{
+                    padding: '10px 12px 12px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                    width: '100%',
+                  }}
+                >
                   <p
                     style={{
-                      fontSize: '0.76rem',
+                      fontSize: '0.82rem',
                       fontWeight: 500,
                       color: 'var(--text-primary)',
                       margin: 0,
-                      lineHeight: 1.35,
+                      lineHeight: 1.38,
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
@@ -329,9 +369,9 @@ export default function ToolVideoCard({ video, toolName }: ToolVideoCardProps) {
                   </p>
                   <p
                     style={{
-                      fontSize: '0.7rem',
+                      fontSize: '0.73rem',
                       color: 'var(--text-muted)',
-                      margin: '3px 0 0 0',
+                      margin: 0,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',

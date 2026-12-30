@@ -166,6 +166,16 @@ export default function PrivacyPage() {
           <p>
             We do not sell, rent, or trade your personal data to third parties. We may share anonymous aggregated usage statistics or utilize secure hosting and infrastructure providers (such as Cloudflare) strictly to operate the Service.
           </p>
+          <p>
+            <span className="brand-text">toolstaq</span> uses YouTube API Services to display embedded tutorial and walkthrough videos on tool detail pages. Embedded videos load via YouTube&apos;s privacy-enhanced player only when you choose to play them. By interacting with embedded YouTube content, you are subject to the{' '}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="policy-link">
+              Google Privacy Policy
+            </a>{' '}
+            and the{' '}
+            <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer" className="policy-link">
+              YouTube Terms of Service
+            </a>.
+          </p>
 
           <h2>4. Data Retention &amp; Rights</h2>
           <p>
