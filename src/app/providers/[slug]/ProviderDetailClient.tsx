@@ -2,19 +2,22 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Globe, MapPin, ExternalLink, Cpu, Sparkles, ChevronRight, Layers } from 'lucide-react';
+import { Globe, MapPin, ExternalLink, Cpu, Sparkles, ChevronRight, Layers, Star, GitFork, CircleDot, Tag } from 'lucide-react';
 import type { Provider } from '@/lib/providers';
 import type { OpenRouterModel } from '@/lib/openrouter';
 import type { Tool } from '@/types/tool';
+import type { GitHubRepoMetrics } from '@/types/github';
+import { formatCompactNumber, formatRelativeDate, getActivityMeta } from '@/lib/github';
 import ToolCard from '@/components/tools/ToolCard';
 
 interface ProviderDetailClientProps {
   provider: Provider;
   liveModels: OpenRouterModel[];
   tools: Tool[];
+  githubMetrics?: GitHubRepoMetrics | null;
 }
 
-export default function ProviderDetailClient({ provider, liveModels, tools }: ProviderDetailClientProps) {
+export default function ProviderDetailClient({ provider, liveModels, tools, githubMetrics }: ProviderDetailClientProps) {
   const [visibleModelsCount, setVisibleModelsCount] = useState(8);
   const [visibleToolsCount, setVisibleToolsCount] = useState(8);
 
@@ -149,11 +152,50 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
                 {provider.description}
               </p>
 
-              {/* HQ location tag pill */}
+              {/* HQ location & optional GitHub repo health pills */}
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
                 <span className="tool-category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <MapPin size={12} /> {provider.headquarters}
                 </span>
+                {githubMetrics && (() => {
+                  const activity = getActivityMeta(githubMetrics.activity_status);
+                  return (
+                    <>
+                      <span
+                        title={activity.description}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          padding: '3px 10px',
+                          borderRadius: '99px',
+                          fontSize: '0.72rem',
+                          fontWeight: 500,
+                          background: activity.badgeBg,
+                          color: activity.badgeColor,
+                          border: `1px solid ${activity.badgeBorder}`,
+                        }}
+                      >
+                        <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: activity.dotColor }} />
+                        {activity.label} · Updated {formatRelativeDate(githubMetrics.pushed_at)}
+                      </span>
+                      <span className="tool-category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <Star size={12} /> {formatCompactNumber(githubMetrics.stars)}
+                      </span>
+                      <span className="tool-category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <GitFork size={12} /> {formatCompactNumber(githubMetrics.forks)}
+                      </span>
+                      <span className="tool-category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <CircleDot size={12} /> {formatCompactNumber(githubMetrics.open_issues)} open
+                      </span>
+                      {githubMetrics.latest_release_tag && (
+                        <span className="tool-category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontFamily: 'monospace' }}>
+                          <Tag size={11} /> {githubMetrics.latest_release_tag}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
 
               {/* Action Buttons Row */}
@@ -177,6 +219,27 @@ export default function ProviderDetailClient({ provider, liveModels, tools }: Pr
                 >
                   Visit {provider.name} <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.85 }} />
                 </a>
+                {githubMetrics && (
+                  <a
+                    href={githubMetrics.repo_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary"
+                    style={{
+                      padding: '8px 16px',
+                      height: '38px',
+                      borderRadius: '10px',
+                      fontSize: '0.85rem',
+                      fontWeight: 500,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    GitHub ({githubMetrics.repo_full_name}) <ExternalLink size={13} style={{ opacity: 0.8 }} />
+                  </a>
+                )}
               </div>
             </div>
           </div>

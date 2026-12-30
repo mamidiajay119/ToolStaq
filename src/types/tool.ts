@@ -1,3 +1,5 @@
+import type { GitHubRepoSummary } from './github';
+
 export interface Tool {
   id?: number;
   slug: string;
@@ -34,6 +36,7 @@ export interface Tool {
   is_recommended?: boolean;
   is_new?: boolean;
   created_at?: string;
+  github?: GitHubRepoSummary;
 }
 
 export interface ToolsData {

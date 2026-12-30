@@ -46,7 +46,7 @@ function FilterDropdown({ title, badgeCount, children }: { title: string, badgeC
         {title}
         {badgeCount > 0 && (
           <span style={{
-            background: 'var(--accent-primary)', color: 'white',
+            background: 'var(--text-primary)', color: 'var(--bg-primary)',
             borderRadius: '99px', padding: '0 6px', fontSize: '0.7rem', fontWeight: 700,
           }}>
             {badgeCount}
@@ -183,8 +183,8 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           overflow-x: auto;
           flex-wrap: nowrap;
           white-space: nowrap;
-          margin-bottom: 2rem;
-          padding-bottom: 0.5rem;
+          margin-bottom: 1.5rem;
+          padding: 8px 4px 14px;
           scrollbar-width: none;
           -ms-overflow-style: none;
         }
@@ -460,12 +460,12 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
         }
 
         .new-filter-toggle.active {
-          border-color: var(--accent-primary);
+          border-color: var(--border-accent);
           color: var(--text-primary);
-          background: rgba(124, 58, 237, 0.08);
+          background: rgba(9, 9, 11, 0.06);
         }
         [data-theme='dark'] .new-filter-toggle.active {
-          background: rgba(167, 139, 250, 0.14);
+          background: rgba(255, 255, 255, 0.1);
         }
       `}</style>
 

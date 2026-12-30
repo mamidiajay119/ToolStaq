@@ -9,6 +9,10 @@ import { getAllSlugs, getToolBySlug, getPricingLabel, slugifyCategory, getToolDe
 import type { Tool } from '@/types/tool';
 import ToolCard from '@/components/tools/ToolCard';
 import ToolHero from '@/components/tools/ToolHero';
+import GitHubHealthCard from '@/components/tools/GitHubHealthCard';
+import ToolVideoCard from '@/components/tools/ToolVideoCard';
+import { getGitHubMetricsByEntity } from '@/lib/github';
+import { getToolVideoBySlug, toIso8601Duration } from '@/lib/youtube';
 
 import { getAbsoluteUrl, getOgImageUrl } from '@/lib/siteConfig';
 import { urlToFaviconSrc } from '@/lib/favicon';
@@ -77,9 +81,13 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const categorySlug = slugifyCategory(tool.primary_category);
   const baseUpvotes = getInitialUpvotes(tool.slug, tool.is_recommended);
 
-  // Fetch alternative tools directly by name — no full-dataset scan needed
+  // Fetch alternative tools, live GitHub health metrics, and verified tutorial video in parallel
   const altNames = (tool.alternatives || []).slice(0, 3);
-  const alternativeTools = await getToolsByNames(altNames);
+  const [alternativeTools, githubMetrics, toolVideo] = await Promise.all([
+    getToolsByNames(altNames),
+    getGitHubMetricsByEntity('tool', tool.slug),
+    getToolVideoBySlug(tool.slug),
+  ]);
 
   // JSON-LD structured data
   const jsonLd = {
@@ -109,10 +117,27 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     ],
   };
 
+  const videoLd = toolVideo?.video_id
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: toolVideo.title || `${tool.tool_name} Tutorial & Walkthrough`,
+        description: `Tutorial and walkthrough video for ${tool.tool_name} (${tool.primary_category}).`,
+        thumbnailUrl: toolVideo.thumbnail_url || `https://i.ytimg.com/vi/${toolVideo.video_id}/hqdefault.jpg`,
+        uploadDate: toolVideo.published_at || undefined,
+        duration: toIso8601Duration(toolVideo.duration_seconds),
+        embedUrl: `https://www.youtube-nocookie.com/embed/${toolVideo.video_id}`,
+        contentUrl: `https://www.youtube.com/watch?v=${toolVideo.video_id}`,
+      }
+    : null;
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      {videoLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoLd) }} />
+      )}
 
       <style>{`
         .tool-breadcrumb {
@@ -323,10 +348,16 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               )}
 
             </div>
+
+            {/* Verified YouTube Tutorial / Walkthrough (click-to-play facade) */}
+            {toolVideo && <ToolVideoCard video={toolVideo} toolName={tool.tool_name} />}
           </div>
 
           {/* ── Sidebar ── */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'sticky', top: '80px' }}>
+            {/* Open-Source Health (only rendered when a verified GitHub repo is synced) */}
+            {githubMetrics && <GitHubHealthCard metrics={githubMetrics} />}
+
             {/* Quick Info */}
             <div className="glass-card" style={{ padding: '1.5rem', borderRadius: '16px' }}>
               <h3 style={{ fontSize: '0.9rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '1.25rem' }}>

@@ -1,0 +1,24 @@
+name: Cron - Sync GitHub Repo Metrics
+
+on:
+  schedule:
+    # Daily at 03:00 UTC (08:30 IST)
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-github:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/cron/sync-github
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Error: CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://toolstaq.com/api/cron/sync-github"
+          echo ""

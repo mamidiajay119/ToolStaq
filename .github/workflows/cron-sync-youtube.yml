@@ -1,0 +1,24 @@
+name: Cron - Sync YouTube Tool Tutorials
+
+on:
+  schedule:
+    # Daily at 04:00 UTC (09:30 IST) — processes ~80 tools/day within free 10k YouTube quota
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-youtube:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/cron/sync-youtube
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Error: CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://toolstaq.com/api/cron/sync-youtube"
+          echo ""

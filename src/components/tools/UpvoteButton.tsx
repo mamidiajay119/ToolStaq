@@ -116,10 +116,10 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
           boxSizing: 'border-box',
           fontSize: '0.85rem',
           fontWeight: 600,
-          background: hasVoted ? 'rgba(139, 92, 246, 0.12)' : 'var(--bg-secondary)',
-          border: hasVoted ? '1px solid rgba(139, 92, 246, 0.45)' : '1px solid var(--border-subtle)',
+          background: hasVoted ? 'var(--accent-subtle)' : 'var(--bg-secondary)',
+          border: hasVoted ? '1px solid var(--border-accent)' : '1px solid var(--border-subtle)',
           borderRadius: '10px',
-          color: hasVoted ? 'var(--accent-text)' : 'var(--text-primary)',
+          color: 'var(--text-primary)',
           cursor: 'pointer',
           transition: 'all 150ms ease',
         }}
@@ -154,8 +154,8 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
 
       <style>{`
         .upvote-btn:hover {
-          background: ${hasVoted ? 'rgba(139, 92, 246, 0.14)' : 'var(--bg-card)'} !important;
-          border-color: ${hasVoted ? 'rgba(139, 92, 246, 0.5)' : 'var(--accent-primary)'} !important;
+          background: ${hasVoted ? 'var(--accent-subtle)' : 'var(--bg-card)'} !important;
+          border-color: var(--border-accent) !important;
         }
         @keyframes fadeInOut {
           0% { opacity: 0; transform: translateX(-4px); }

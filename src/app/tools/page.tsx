@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getAllTools, getAllCategories } from '@/lib/tools';
+import { getGitHubToolSummariesMap } from '@/lib/github';
 import BrowseToolsClient from './BrowseClient';
 import { getAbsoluteUrl } from '@/lib/siteConfig';
 
@@ -18,7 +19,13 @@ export const metadata: Metadata = {
 };
 
 export default async function BrowsePage() {
-  const tools = await getAllTools();
+  const [rawTools, githubMap] = await Promise.all([
+    getAllTools(),
+    getGitHubToolSummariesMap(),
+  ]);
+  const tools = rawTools.map((t) =>
+    githubMap[t.slug] ? { ...t, github: githubMap[t.slug] } : t
+  );
   const categories = getAllCategories();
 
   return (

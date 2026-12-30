@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAllProviders, getProviderBySlug, getToolsByProviderSlug } from '@/lib/providers';
 import { fetchLiveModelsByProvider } from '@/lib/openrouter';
+import { getGitHubMetricsByEntity } from '@/lib/github';
 import ProviderDetailClient from './ProviderDetailClient';
 import { getAbsoluteUrl, getOgImageUrl } from '@/lib/siteConfig';
 
@@ -57,10 +58,11 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
   const provider = await getProviderBySlug(slug);
   if (!provider) notFound();
 
-  // Run live model fetch and tools query in parallel
-  const [liveModels, tools] = await Promise.all([
+  // Run live model fetch, tools query, and GitHub metrics lookup in parallel
+  const [liveModels, tools, githubMetrics] = await Promise.all([
     fetchLiveModelsByProvider(provider.openrouter_id),
     getToolsByProviderSlug(provider.slug),
+    getGitHubMetricsByEntity('provider', provider.slug),
   ]);
 
   const pageUrl = getAbsoluteUrl(`/providers/${slug}`);
@@ -88,7 +90,12 @@ export default async function ProviderDetailPage({ params }: { params: Promise<{
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
-      <ProviderDetailClient provider={provider} liveModels={liveModels} tools={tools} />
+      <ProviderDetailClient
+        provider={provider}
+        liveModels={liveModels}
+        tools={tools}
+        githubMetrics={githubMetrics}
+      />
     </>
   );
 }

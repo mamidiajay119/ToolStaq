@@ -112,12 +112,12 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
 
         [data-theme='dark'] .featured-slot-card {
           background: rgba(255, 255, 255, 0.035);
-          border-color: rgba(167, 139, 250, 0.18);
+          border-color: rgba(255, 255, 255, 0.12);
         }
 
         [data-theme='dark'] .featured-slot-card:hover {
-          background: rgba(139, 92, 246, 0.1);
-          border-color: rgba(167, 139, 250, 0.45);
+          background: rgba(255, 255, 255, 0.07);
+          border-color: rgba(255, 255, 255, 0.35);
         }
 
         .provider-pill {
