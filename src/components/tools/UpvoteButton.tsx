@@ -132,7 +132,11 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
           color={hasVoted ? 'var(--accent-text)' : 'currentColor'}
           style={{ transition: 'fill 150ms ease' }}
         />
-        <span>{upvotesCount.toLocaleString()} upvotes</span>
+        <span>
+          {upvotesCount === 0
+            ? 'Upvote'
+            : `${upvotesCount.toLocaleString()} ${upvotesCount === 1 ? 'upvote' : 'upvotes'}`}
+        </span>
       </button>
       
       {/* Dynamic thanks message auto-dismisses after 3.5 seconds */}
