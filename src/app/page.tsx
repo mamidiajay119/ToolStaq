@@ -31,7 +31,7 @@ export default async function HomePage() {
   // Run data fetches in parallel
   const [allTools, featuredTools] = await Promise.all([
     getAllTools(),
-    getFeaturedTools(9),
+    getFeaturedTools(6),
   ]);
 
   // Derive category counts
@@ -44,6 +44,17 @@ export default async function HomePage() {
 
   const totalTools = allTools.length;
   const totalCategories = getAllCategories().length;
+
+  const newlyAddedTools = allTools
+    .filter((t) => t.is_new)
+    .sort((a, b) => {
+      const timeDiff =
+        (b.created_at ? new Date(b.created_at).getTime() : 0) -
+        (a.created_at ? new Date(a.created_at).getTime() : 0);
+      if (timeDiff !== 0) return timeDiff;
+      return (b.id ?? 0) - (a.id ?? 0);
+    })
+    .slice(0, 6);
 
   const categoryItems = TOP_CATEGORIES.map((cat) => ({
     cat,
@@ -132,17 +143,9 @@ export default async function HomePage() {
         }
 
         .cta-banner {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 3.5rem 2rem;
+          padding: 2rem 1.5rem 1.5rem;
           text-align: center;
           position: relative;
-          overflow: hidden;
-          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
-        }
-        [data-theme='dark'] .cta-banner {
-          box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
         }
       `}</style>
 
@@ -182,6 +185,29 @@ export default async function HomePage() {
               ))}
             </div>
           </section>
+
+          {/* ── Newly Added Tools Section ── */}
+          {newlyAddedTools.length > 0 && (
+            <section style={{ marginBottom: '6.5rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', marginBottom: '2.5rem', gap: '0.5rem' }}>
+                <h2 style={{ fontSize: '2rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
+                  Newly Added
+                </h2>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', margin: '0 0 0.5rem 0', maxWidth: '560px' }}>
+                  The latest AI tools recently indexed and verified on toolstaq.
+                </p>
+                <Link href="/tools?new=1" className="btn-secondary" style={{ fontSize: '0.84rem', padding: '8px 16px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  View all new <ChevronRight size={14} />
+                </Link>
+              </div>
+
+              <div className="trending-grid">
+                {newlyAddedTools.map((tool) => (
+                  <ToolCard key={tool.slug} tool={tool} />
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* ── 3 Core Search Dimensions (Tools, Categories, Providers) ── */}
           <section style={{ marginBottom: '6.5rem' }}>
@@ -261,9 +287,9 @@ export default async function HomePage() {
           </section>
 
           {/* ── Submit Tool CTA Banner ── */}
-          <section style={{ marginBottom: '6.5rem' }}>
+          <section style={{ marginBottom: '5rem' }}>
             <div className="cta-banner">
-              <h2 style={{ fontSize: '1.85rem', fontWeight: 500, letterSpacing: '-0.035em', marginBottom: '0.75rem' }}>
+              <h2 style={{ fontSize: '2.1rem', fontWeight: 500, letterSpacing: '-0.035em', marginBottom: '0.75rem', color: 'var(--text-primary)' }}>
                 Building an AI tool? List it on <span className="brand-text">toolstaq</span>
               </h2>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '1.75rem', maxWidth: '520px', margin: '0 auto 1.75rem', lineHeight: 1.6 }}>

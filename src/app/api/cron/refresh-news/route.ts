@@ -42,7 +42,7 @@ function getDomainName(urlStr: string): string {
 }
 
 export async function GET(request: NextRequest) {
-  // ── Security: verify Vercel Cron secret ──────────────────────────────────
+  // ── Security: verify Cron secret ─────────────────────────────────────────
   const authHeader = request.headers.get('authorization');
   const secretParam = request.nextUrl.searchParams.get('secret');
   const cronSecret = process.env.CRON_SECRET;

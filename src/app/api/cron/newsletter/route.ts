@@ -7,7 +7,7 @@ const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
   : null;
 
-// Mark as dynamic so Vercel and Next.js never statically cache this cron route
+// Mark as dynamic so Next.js never statically caches this cron route
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
@@ -15,19 +15,17 @@ export async function GET(req: NextRequest) {
   try {
     // 1. Verify Secret Authorization to prevent unauthorized invocations
     const authHeader = req.headers.get('authorization');
-    const vercelCronHeader = req.headers.get('x-vercel-cron');
     const secretParam = req.nextUrl.searchParams.get('secret');
     const expectedSecret = process.env.CRON_SECRET;
 
-    if (process.env.NODE_ENV === 'production' && !expectedSecret && !vercelCronHeader) {
+    if (process.env.NODE_ENV === 'production' && !expectedSecret) {
       return NextResponse.json({ error: 'CRON_SECRET environment variable is missing' }, { status: 401 });
     }
 
     if (expectedSecret) {
       const isHeaderValid = authHeader === `Bearer ${expectedSecret}`;
       const isParamValid = secretParam === expectedSecret;
-      const isVercelCron = vercelCronHeader === '1' || vercelCronHeader === 'true';
-      if (!isHeaderValid && !isParamValid && !isVercelCron) {
+      if (!isHeaderValid && !isParamValid) {
         return NextResponse.json({ error: 'Unauthorized invocation' }, { status: 401 });
       }
     }

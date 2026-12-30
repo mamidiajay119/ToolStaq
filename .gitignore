@@ -38,9 +38,6 @@ yarn-error.log*
 .env.production.local
 .env*.local
 
-# vercel
-.vercel
-
 # cloudflare / opennext
 .open-next
 .wrangler
