@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, X, ChevronDown, ChevronUp, Sparkles, ChevronRight } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useSearchParams } from 'next/navigation';
+import { Search, X, ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
 import ToolCard from '@/components/tools/ToolCard';
 import type { Tool } from '@/types/tool';
 import Link from 'next/link';
@@ -83,7 +83,6 @@ function CheckItem({ label, checked, onChange }: { label: string; checked: boole
 }
 
 export default function BrowseToolsClient({ tools, allCategories }: { tools: Tool[]; allCategories: string[] }) {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [search, setSearch] = useState(searchParams.get('q') || '');
@@ -94,6 +93,9 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
   const [freeTrialOnly, setFreeTrialOnly] = useState(false);
   const [apiOnly, setApiOnly] = useState(false);
   const [openSourceOnly, setOpenSourceOnly] = useState(false);
+  const [newOnly, setNewOnly] = useState(
+    () => searchParams.get('new') === '1' || searchParams.get('new') === 'true'
+  );
   const [page, setPage] = useState(1);
   const PER_PAGE = 24;
 
@@ -101,17 +103,8 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
     return tools.filter((t) => t.is_recommended);
   }, [tools]);
 
-  const newlyAddedTools = useMemo(() => {
-    return tools
-      .filter((t) => t.is_new)
-      .sort((a, b) => {
-        const timeDiff =
-          (b.created_at ? new Date(b.created_at).getTime() : 0) -
-          (a.created_at ? new Date(a.created_at).getTime() : 0);
-        if (timeDiff !== 0) return timeDiff;
-        return (b.id ?? 0) - (a.id ?? 0);
-      })
-      .slice(0, 20);
+  const newToolsCount = useMemo(() => {
+    return tools.filter((t) => t.is_new).length;
   }, [tools]);
 
   const filtered = useMemo(() => {
@@ -141,27 +134,36 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
     if (freeTrialOnly) result = result.filter((t) => t.free_trial);
     if (apiOnly) result = result.filter((t) => t.has_api);
     if (openSourceOnly) result = result.filter((t) => t.open_source);
+    if (newOnly) {
+      result = [...result.filter((t) => t.is_new)].sort((a, b) => {
+        const timeDiff =
+          (b.created_at ? new Date(b.created_at).getTime() : 0) -
+          (a.created_at ? new Date(a.created_at).getTime() : 0);
+        if (timeDiff !== 0) return timeDiff;
+        return (b.id ?? 0) - (a.id ?? 0);
+      });
+    }
     return result;
-  }, [tools, search, selectedCategories, selectedPricing, selectedComplexity, selectedDeployment, freeTrialOnly, apiOnly, openSourceOnly]);
+  }, [tools, search, selectedCategories, selectedPricing, selectedComplexity, selectedDeployment, freeTrialOnly, apiOnly, openSourceOnly, newOnly]);
 
   const paginated = useMemo(() => filtered.slice(0, page * PER_PAGE), [filtered, page]);
 
   // Changes only when the filtered set changes (not on load-more).
   // Using this as a key on the motion container re-mounts it, replaying the stagger.
   const animationKey = useMemo(
-    () => `${filtered.length}-${filtered[0]?.slug ?? ''}`,
-    [filtered]
+    () => `${filtered.length}-${filtered[0]?.slug ?? ''}-${newOnly ? 'new' : 'all'}`,
+    [filtered, newOnly]
   );
 
   const activeFilterCount = selectedCategories.length + selectedPricing.length + selectedComplexity.length +
-    selectedDeployment.length + (freeTrialOnly ? 1 : 0) + (apiOnly ? 1 : 0) + (openSourceOnly ? 1 : 0);
+    selectedDeployment.length + (freeTrialOnly ? 1 : 0) + (apiOnly ? 1 : 0) + (openSourceOnly ? 1 : 0) + (newOnly ? 1 : 0);
 
   const activeNonCategoryCount = activeFilterCount - selectedCategories.length;
 
   const clearAll = () => {
     setSelectedCategories([]); setSelectedPricing([]); setSelectedComplexity([]);
     setSelectedDeployment([]); setFreeTrialOnly(false); setApiOnly(false); setOpenSourceOnly(false);
-    setSearch(''); setPage(1);
+    setNewOnly(false); setSearch(''); setPage(1);
   };
 
   const toggleArr = (arr: string[], val: string, setArr: (v: string[]) => void) => {
@@ -360,6 +362,21 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
               <CheckItem label="Open Source" checked={openSourceOnly} onChange={(v) => { setOpenSourceOnly(v); setPage(1); }} />
             </FilterDropdown>
 
+            {newToolsCount > 0 && (
+              <button
+                type="button"
+                onClick={() => { setNewOnly((prev) => !prev); setPage(1); }}
+                aria-pressed={newOnly}
+                className={`btn-secondary filter-dropdown-trigger new-filter-toggle${newOnly ? ' active' : ''}`}
+                style={{ padding: '8px 14px', minHeight: '38px', fontSize: '0.825rem', display: 'flex', alignItems: 'center', gap: '6px' }}
+              >
+                New
+                <span className="badge-new" style={{ marginLeft: '2px' }}>
+                  {newToolsCount}
+                </span>
+              </button>
+            )}
+
             {activeFilterCount > 0 && (
               <button onClick={clearAll} className="btn-ghost" style={{ fontSize: '0.85rem' }}>
                 Clear all
@@ -425,24 +442,7 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           transform: translateY(-2px);
         }
 
-        /* 2-Column Main Grid + Newly Added Sidebar */
-        .tools-directory-layout {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 20px;
-          align-items: stretch;
-        }
-        @media (min-width: 1080px) {
-          .tools-directory-layout.has-new-sidebar {
-            grid-template-columns: minmax(0, 1fr) 330px;
-          }
-        }
-
-        .tools-cards-column {
-          display: flex;
-          flex-direction: column;
-        }
-
+        /* Full-width 3-Column Directory Grid */
         .tools-cards-grid {
           display: grid;
           grid-template-columns: 1fr;
@@ -454,60 +454,18 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
           }
         }
         @media (min-width: 1080px) {
-          .tools-directory-layout:not(.has-new-sidebar) .tools-cards-grid {
+          .tools-cards-grid {
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
 
-        .newly-added-shell {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .newly-added-column {
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 16px;
-          padding: 1.25rem 1rem;
-          box-shadow: var(--shadow-card);
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-        }
-
-        .newly-added-list {
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          gap: 10px;
-          flex: 1;
-        }
-
-        .newly-added-row {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px 10px;
-          border-radius: 12px;
-          text-decoration: none;
+        .new-filter-toggle.active {
+          border-color: var(--accent-primary);
           color: var(--text-primary);
-          transition: background 140ms ease;
+          background: rgba(124, 58, 237, 0.08);
         }
-        .newly-added-row:hover {
-          background: var(--bg-secondary);
-        }
-        [data-theme='dark'] .newly-added-row:hover {
-          background: var(--bg-card-hover);
-        }
-
-        .newly-added-rank {
-          width: 22px;
-          text-align: right;
-          font-size: 0.8rem;
-          font-weight: 500;
-          color: var(--text-muted);
-          font-variant-numeric: tabular-nums;
-          flex-shrink: 0;
+        [data-theme='dark'] .new-filter-toggle.active {
+          background: rgba(167, 139, 250, 0.14);
         }
       `}</style>
 
@@ -583,6 +541,17 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
               Open Source <X size={12} aria-hidden="true" />
             </button>
           )}
+          {newOnly && (
+            <button
+              type="button"
+              onClick={() => { setNewOnly(false); setPage(1); }}
+              aria-label="Remove New filter"
+              style={{ cursor: 'pointer' }}
+              className="monochrome-pill-badge-sm"
+            >
+              New <X size={12} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -592,6 +561,8 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
               setFreeTrialOnly(false);
               setApiOnly(false);
               setOpenSourceOnly(false);
+              setNewOnly(false);
+              setPage(1);
             }}
             style={{
               background: 'none', border: 'none', color: 'var(--accent-text)',
@@ -604,108 +575,35 @@ export default function BrowseToolsClient({ tools, allCategories }: { tools: Too
         </div>
       )}
 
-      {/* Main Directory Grid + Newly Added Column */}
-      <div className={`tools-directory-layout${newlyAddedTools.length > 0 ? ' has-new-sidebar' : ''}`}>
-        <div className="tools-cards-column">
-          {filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '4rem 2rem', background: 'var(--bg-secondary)', borderRadius: '12px', border: 'var(--border-width, 1px) solid var(--border-subtle)' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--text-secondary)' }}>
-                <Search size={22} aria-hidden="true" />
-              </div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '0.5rem' }}>No tools found</h3>
-              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Try adjusting your filters or search query.</p>
-              <button type="button" onClick={clearAll} className="btn-secondary" style={{ fontSize: '0.85rem' }}>Clear all filters</button>
-            </div>
-          ) : (
-            <>
-              <motion.div
-                key={animationKey}
-                className="tools-cards-grid"
-                initial="hidden"
-                animate="show"
-                variants={{
-                  hidden: {},
-                  show: { transition: { staggerChildren: 0.045, delayChildren: 0 } },
-                }}
-              >
-                {paginated.map((tool, i) => (
-                  <motion.div
-                    key={tool.slug}
-                    variants={{
-                      hidden: { opacity: 0, y: 18, scale: 0.97 },
-                      show: {
-                        opacity: 1, y: 0, scale: 1,
-                        transition: {
-                          duration: 0.38,
-                          ease: [0.22, 1, 0.36, 1],
-                          delay: Math.min(i, 12) * 0.045,
-                        },
-                      },
-                    }}
-                    whileHover={{ y: -3, transition: { duration: 0.15 } }}
-                  >
-                    <ToolCard tool={tool} />
-                  </motion.div>
-                ))}
-              </motion.div>
-            </>
-          )}
-        </div>
-
-        {/* Right Column: Newly Added Batch (height locked to the last row of tool cards) */}
-        {newlyAddedTools.length > 0 && (
-          <div className="newly-added-shell">
-            <aside className="newly-added-column" aria-label="Newly added AI tools">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px 0.85rem', marginBottom: '0.5rem', borderBottom: '1px solid var(--border-subtle)' }}>
-              <h2 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-                Newly Added
-              </h2>
-              <span className="badge-new">{newlyAddedTools.length} New</span>
-            </div>
-
-            <div className="newly-added-list">
-              {newlyAddedTools.map((tool, index) => (
-                <Link
-                  key={tool.slug}
-                  href={`/tools/${tool.slug}`}
-                  className="newly-added-row"
-                >
-                  <span className="newly-added-rank">{index + 1}</span>
-                  <ToolLogo
-                    url={tool.url}
-                    favicon_url={tool.favicon_url}
-                    size={38}
-                  />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      fontSize: '0.88rem',
-                      fontWeight: 500,
-                      color: 'var(--text-primary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.3,
-                    }}>
-                      {tool.tool_name}
-                    </div>
-                    <div style={{
-                      fontSize: '0.75rem',
-                      color: 'var(--text-secondary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      lineHeight: 1.3,
-                    }}>
-                      {tool.primary_category}
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </aside>
+      {/* Main Full-Width 3-Column Directory Grid */}
+      {filtered.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '4rem 2rem', background: 'var(--bg-secondary)', borderRadius: '12px', border: 'var(--border-width, 1px) solid var(--border-subtle)' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--text-secondary)' }}>
+            <Search size={22} aria-hidden="true" />
           </div>
-        )}
-      </div>
+          <h3 style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '0.5rem' }}>No tools found</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Try adjusting your filters or search query.</p>
+          <button type="button" onClick={clearAll} className="btn-secondary" style={{ fontSize: '0.85rem' }}>Clear all filters</button>
+        </div>
+      ) : (
+        <div key={animationKey} className="tools-cards-grid">
+          {paginated.map((tool, i) => (
+            <motion.div
+              key={tool.slug}
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                duration: 0.38,
+                ease: [0.22, 1, 0.36, 1],
+                delay: Math.min(i % PER_PAGE, 12) * 0.035,
+              }}
+              whileHover={{ y: -3, transition: { duration: 0.15 } }}
+            >
+              <ToolCard tool={tool} />
+            </motion.div>
+          ))}
+        </div>
+      )}
 
       {filtered.length > 0 && paginated.length < filtered.length && (
         <div style={{ textAlign: 'center', marginTop: '2.5rem', marginBottom: '0.5rem' }}>
