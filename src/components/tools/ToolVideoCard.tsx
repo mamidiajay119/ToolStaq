@@ -66,6 +66,7 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
       {/* Header — aligned with the 680px player & 3-card container */}
       <div
         style={{
+          width: '100%',
           maxWidth: '680px',
           display: 'flex',
           alignItems: 'center',
@@ -112,7 +113,7 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
       </div>
 
       {/* 16:9 Featured Lite Click-to-Play Facade / Iframe (aligned with 3-card row width) */}
-      <div style={{ maxWidth: '680px' }}>
+      <div style={{ width: '100%', maxWidth: '680px', minWidth: 0 }}>
         <div
           style={{
             position: 'relative',
@@ -277,8 +278,9 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
             paddingTop: '1rem',
             borderTop: '1px solid var(--border-subtle)',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))',
             gap: '16px',
+            width: '100%',
             maxWidth: '680px',
           }}
         >
@@ -300,6 +302,8 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
+                  width: '100%',
+                  minWidth: 0,
                   padding: 0,
                   borderRadius: '10px',
                   overflow: 'hidden',

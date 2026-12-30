@@ -127,7 +127,7 @@ export default function ToolHero({
             />
           </motion.div>
 
-          <div style={{ flex: 1, minWidth: '280px' }}>
+          <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
 
             {/* Name row */}
             <motion.div

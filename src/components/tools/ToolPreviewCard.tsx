@@ -47,6 +47,7 @@ export default function ToolPreviewCard({
       {/* Header — aligned with the 680px container */}
       <div
         style={{
+          width: '100%',
           maxWidth: '680px',
           display: 'flex',
           alignItems: 'center',
@@ -86,7 +87,9 @@ export default function ToolPreviewCard({
         aria-label={`Open ${toolName} website`}
         style={{
           display: 'block',
+          width: '100%',
           maxWidth: '680px',
+          minWidth: 0,
           textDecoration: 'none',
           borderRadius: '12px',
           overflow: 'hidden',
@@ -120,7 +123,8 @@ export default function ToolPreviewCard({
               gap: '5px',
               fontSize: '0.72rem',
               color: 'var(--text-muted)',
-              maxWidth: '300px',
+              minWidth: 0,
+              maxWidth: '65%',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
