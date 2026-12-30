@@ -1,0 +1,35 @@
+name: Cron - Sync Product Hunt AI Launches
+
+on:
+  schedule:
+    # Daily at 07:00 UTC (12:30 IST) — pulls top AI launches from the last 48h
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Lookback window in hours (1-168)"
+        required: false
+        default: "48"
+      min_votes:
+        description: "Minimum Product Hunt upvotes"
+        required: false
+        default: "30"
+
+jobs:
+  sync-producthunt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/cron/sync-producthunt
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          LOOKBACK_HOURS: ${{ github.event.inputs.hours || '48' }}
+          MIN_VOTES: ${{ github.event.inputs.min_votes || '30' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Error: CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://toolstaq.com/api/cron/sync-producthunt?hours=${LOOKBACK_HOURS}&minVotes=${MIN_VOTES}"
+          echo ""

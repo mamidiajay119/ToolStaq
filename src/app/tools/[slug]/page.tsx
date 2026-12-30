@@ -10,11 +10,13 @@ import type { Tool } from '@/types/tool';
 import ToolCard from '@/components/tools/ToolCard';
 import ToolHero from '@/components/tools/ToolHero';
 import GitHubHealthCard from '@/components/tools/GitHubHealthCard';
+import ProductHuntLaunchCard from '@/components/tools/ProductHuntLaunchCard';
 import ToolHNDiscussionsCard from '@/components/tools/ToolHNDiscussionsCard';
 import ToolPreviewCard from '@/components/tools/ToolPreviewCard';
 import ToolVideoCard from '@/components/tools/ToolVideoCard';
 import { getGitHubMetricsByEntity } from '@/lib/github';
 import { getToolHNDiscussionsBySlug } from '@/lib/hn';
+import { getProductHuntLaunchByToolSlug } from '@/lib/producthunt';
 import { getToolScreenshotBySlug } from '@/lib/screenshots';
 import { getToolVideoBySlug, toIso8601Duration } from '@/lib/youtube';
 
@@ -83,14 +85,15 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const categorySlug = slugifyCategory(tool.primary_category);
   const baseUpvotes = getInitialUpvotes(tool.slug, tool.is_recommended);
 
-  // Fetch alternative tools, live GitHub health metrics (open-source only), tutorial videos, website preview, and HN discussions in parallel
+  // Fetch alternative tools, live GitHub health metrics (open-source only), tutorial videos, website preview, HN discussions, and PH launch in parallel
   const altNames = (tool.alternatives || []).slice(0, 3);
-  const [alternativeTools, githubMetrics, toolVideo, toolScreenshot, hnDiscussions] = await Promise.all([
+  const [alternativeTools, githubMetrics, toolVideo, toolScreenshot, hnDiscussions, phLaunch] = await Promise.all([
     getToolsByNames(altNames),
     tool.open_source ? getGitHubMetricsByEntity('tool', tool.slug) : Promise.resolve(null),
     getToolVideoBySlug(tool.slug),
     getToolScreenshotBySlug(tool.slug),
     getToolHNDiscussionsBySlug(tool.slug),
+    getProductHuntLaunchByToolSlug(tool.slug),
   ]);
 
   // JSON-LD structured data
@@ -385,6 +388,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             {hnDiscussions && (
               <ToolHNDiscussionsCard discussions={hnDiscussions} toolName={tool.tool_name} />
             )}
+
+            {/* Product Hunt Launch Badge (only rendered when matched to a PH launch) */}
+            {phLaunch && <ProductHuntLaunchCard launch={phLaunch} toolName={tool.tool_name} />}
 
             {/* Quick Info */}
             <div className="glass-card" style={{ padding: '1.5rem', borderRadius: '16px' }}>
