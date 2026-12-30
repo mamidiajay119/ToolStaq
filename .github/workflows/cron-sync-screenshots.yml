@@ -1,0 +1,24 @@
+name: Cron - Sync Tool Website Screenshots
+
+on:
+  schedule:
+    # Daily at 05:00 UTC (10:30 IST) — captures ~10 tools/day within Browserless free tier
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger /api/cron/sync-screenshots
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "Error: CRON_SECRET repository secret is not set."
+            exit 1
+          fi
+          curl --fail-with-body -sS \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://toolstaq.com/api/cron/sync-screenshots"
+          echo ""

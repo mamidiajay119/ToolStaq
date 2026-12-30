@@ -10,8 +10,10 @@ import type { Tool } from '@/types/tool';
 import ToolCard from '@/components/tools/ToolCard';
 import ToolHero from '@/components/tools/ToolHero';
 import GitHubHealthCard from '@/components/tools/GitHubHealthCard';
+import ToolPreviewCard from '@/components/tools/ToolPreviewCard';
 import ToolVideoCard from '@/components/tools/ToolVideoCard';
 import { getGitHubMetricsByEntity } from '@/lib/github';
+import { getToolScreenshotBySlug } from '@/lib/screenshots';
 import { getToolVideoBySlug, toIso8601Duration } from '@/lib/youtube';
 
 import { getAbsoluteUrl, getOgImageUrl } from '@/lib/siteConfig';
@@ -79,12 +81,13 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const categorySlug = slugifyCategory(tool.primary_category);
   const baseUpvotes = getInitialUpvotes(tool.slug, tool.is_recommended);
 
-  // Fetch alternative tools, live GitHub health metrics, and verified tutorial video in parallel
+  // Fetch alternative tools, live GitHub health metrics, tutorial videos, and website preview in parallel
   const altNames = (tool.alternatives || []).slice(0, 3);
-  const [alternativeTools, githubMetrics, toolVideo] = await Promise.all([
+  const [alternativeTools, githubMetrics, toolVideo, toolScreenshot] = await Promise.all([
     getToolsByNames(altNames),
     getGitHubMetricsByEntity('tool', tool.slug),
     getToolVideoBySlug(tool.slug),
+    getToolScreenshotBySlug(tool.slug),
   ]);
 
   // JSON-LD structured data
@@ -219,6 +222,20 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                       {tool.focus_area}
                     </p>
                   </div>
+                </>
+              )}
+
+              {/* Website Preview — automated Browserless landing page screenshot */}
+              {toolScreenshot && (
+                <>
+                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
+                  <ToolPreviewCard
+                    screenshot={toolScreenshot}
+                    toolName={tool.tool_name}
+                    toolSlug={tool.slug}
+                    toolUrl={tool.url}
+                    embedded
+                  />
                 </>
               )}
 
