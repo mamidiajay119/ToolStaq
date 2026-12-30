@@ -336,24 +336,265 @@ textarea:focus-visible {
 
 /* ─── Buttons ────────────────────────────────────────────────────────── */
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 10px 18px;
-  background: var(--accent-primary);
-  color: white;
+  background: #09090B;
+  color: #FFFFFF;
   border: none;
   border-radius: 10px;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background var(--transition-base), transform var(--transition-base);
+  transition: background 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
   white-space: nowrap;
   text-decoration: none;
 }
 
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
 .btn-primary:hover {
-  background: var(--accent-hover);
+  background: #18181B;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(9, 9, 11, 0.18);
+}
+
+.btn-primary:hover::after {
+  transform: translateX(120%);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 6px rgba(9, 9, 11, 0.14);
+}
+
+.btn-primary svg,
+.btn-secondary svg {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-primary:hover svg:last-child,
+.btn-secondary:not(.filter-dropdown-trigger):hover svg:last-child {
+  transform: translateX(3px);
+}
+
+[data-theme='dark'] .btn-primary {
+  background: #FFFFFF;
+  color: #09090B;
+}
+
+[data-theme='dark'] .btn-primary::after {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(9, 9, 11, 0.12) 50%,
+    transparent 80%
+  );
+}
+
+[data-theme='dark'] .btn-primary:hover {
+  background: #F4F4F5;
+  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.16);
+}
+
+[data-theme='dark'] .btn-primary:active {
+  background: #E4E4E7;
+  box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+}
+
+/* ── Preview Button Animations (1: Beam, 2: Arrow Morph, 3: Slot Roll, 4: Fill Inversion) ── */
+
+/* 1. Rotating Border Beam */
+@keyframes btnBeamSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.btn-anim-beam {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5px;
+  border-radius: 11px;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+  background: rgba(9, 9, 11, 0.12);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+[data-theme='dark'] .btn-anim-beam {
+  background: rgba(255, 255, 255, 0.12);
+}
+.btn-anim-beam::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 260deg,
+    rgba(124, 58, 237, 0.85) 310deg,
+    #09090B 345deg,
+    transparent 360deg
+  );
+  animation: btnBeamSpin 3.2s linear infinite;
+  pointer-events: none;
+}
+[data-theme='dark'] .btn-anim-beam::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 255deg,
+    rgba(167, 139, 250, 0.8) 310deg,
+    #FFFFFF 348deg,
+    transparent 360deg
+  );
+}
+.btn-anim-beam:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(9, 9, 11, 0.14);
+}
+[data-theme='dark'] .btn-anim-beam:hover {
+  box-shadow: 0 6px 22px rgba(255, 255, 255, 0.12);
+}
+.btn-anim-beam:active {
+  transform: translateY(0) scale(0.97);
+}
+.btn-anim-beam-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 17px;
+  border-radius: 9.5px;
+  font-size: 0.825rem;
+  font-weight: 600;
+  background: #09090B;
+  color: #FFFFFF;
+  white-space: nowrap;
+  transition: background 180ms ease;
+}
+[data-theme='dark'] .btn-anim-beam-inner {
+  background: #18181B;
+  color: #FFFFFF;
+}
+.btn-anim-beam:hover .btn-anim-beam-inner {
+  background: #18181B;
+}
+[data-theme='dark'] .btn-anim-beam:hover .btn-anim-beam-inner {
+  background: #222226;
+}
+
+/* Secondary button diagonal sheen + lift (matches .btn-primary animation) */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(9, 9, 11, 0.08) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-sheen:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(9, 9, 11, 0.08);
+}
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+}
+.btn-sheen:active {
+  transform: translateY(0) scale(0.97);
+}
+[data-theme='dark'] .btn-sheen::after {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 80%
+  );
+}
+[data-theme='dark'] .btn-sheen:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+/* 3. Bottom-Up Fill Inversion */
+.btn-anim-fill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent !important;
+  color: #09090B !important;
+  border: 1px solid #09090B !important;
+  transition: color 240ms ease, border-color 240ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.btn-anim-fill::after {
+  display: none !important;
+}
+.btn-anim-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #09090B;
+  transform: translateY(102%);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+.btn-anim-fill > * {
+  position: relative;
+  z-index: 1;
+}
+.btn-anim-fill:hover {
+  color: #FFFFFF !important;
+  background: transparent !important;
+  transform: translateY(-1px);
+  box-shadow: none !important;
+}
+.btn-anim-fill:hover::before {
+  transform: translateY(0%);
+}
+[data-theme='dark'] .btn-anim-fill {
+  color: #FFFFFF !important;
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+}
+[data-theme='dark'] .btn-anim-fill::before {
+  background: #FFFFFF;
+}
+[data-theme='dark'] .btn-anim-fill:hover {
+  color: #09090B !important;
+  background: transparent !important;
+  border-color: #FFFFFF !important;
 }
 
 .btn-secondary {

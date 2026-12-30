@@ -203,7 +203,7 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
                 </button>
                 <Link
                   href="/submit"
-                  className="btn-secondary banner-cta-btn"
+                  className="btn-secondary btn-sheen banner-cta-btn"
                   style={{
                     padding: '9px 18px',
                     borderRadius: '10px',
@@ -216,7 +216,7 @@ export default function CategoriesClient({ categories, counts }: CategoriesClien
                     minWidth: '175px',
                   }}
                 >
-                  Submit a tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
+                  Submit tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
                 </Link>
               </div>
 

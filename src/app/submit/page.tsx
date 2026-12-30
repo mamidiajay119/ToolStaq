@@ -319,11 +319,11 @@ export default function SubmitPage() {
                   >
                     {loading ? (
                       <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ width: '14px', height: '14px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.6s linear infinite', display: 'inline-block' }} />
+                        <span style={{ width: '14px', height: '14px', border: '2px solid currentColor', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.6s linear infinite', display: 'inline-block' }} />
                         Submitting...
                       </span>
                     ) : (
-                      <>Submit a tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.8 }} /></>
+                      <>Submit tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.8 }} /></>
                     )}
                   </button>
                 </div>

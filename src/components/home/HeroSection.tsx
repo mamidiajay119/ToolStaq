@@ -29,6 +29,19 @@ interface HeroSectionProps {
   quickCategories: HeroQuickCategory[];
 }
 
+const SEARCH_PLACEHOLDER_TERMS = [
+  'Cursor',
+  'Video editing',
+  'Claude',
+  'AI agents',
+  'Perplexity',
+  'Voice synthesis',
+  'ElevenLabs',
+  'Coding copilot',
+  'Midjourney',
+  'Workflow automation',
+];
+
 export default function HeroSection({
   totalTools,
   totalCategories,
@@ -38,9 +51,22 @@ export default function HeroSection({
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState(-1);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isFocused || query.length > 0) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const interval = setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % SEARCH_PLACEHOLDER_TERMS.length);
+    }, 2600);
+    return () => clearInterval(interval);
+  }, [isFocused, query]);
 
   const trimmedQuery = query.trim();
 
@@ -150,24 +176,30 @@ export default function HeroSection({
           z-index: 0;
         }
 
-        /* Subtle Ambient Sheen (Dark Mode only) */
+        /* Subtle Vercel-style Ambient Spotlight (Dark Mode) */
         .hero-bg-glow {
           display: none;
         }
         [data-theme='dark'] .hero-bg-glow {
           display: block;
           position: absolute;
-          top: -160px;
+          top: -120px;
           left: 50%;
           transform: translateX(-50%);
-          width: 960px;
-          height: 460px;
-          background: radial-gradient(
-            ellipse 68% 52% at 50% 0%,
-            rgba(255, 255, 255, 0.05) 0%,
-            rgba(255, 255, 255, 0.015) 48%,
-            transparent 75%
-          );
+          width: 920px;
+          height: 440px;
+          background:
+            radial-gradient(
+              ellipse 52% 44% at 50% 34%,
+              rgba(255, 255, 255, 0.09) 0%,
+              rgba(167, 139, 250, 0.06) 35%,
+              transparent 72%
+            ),
+            radial-gradient(
+              ellipse 72% 55% at 50% 0%,
+              rgba(255, 255, 255, 0.045) 0%,
+              transparent 75%
+            );
           pointer-events: none;
         }
 
@@ -182,13 +214,26 @@ export default function HeroSection({
           margin: 0 auto;
         }
 
+        @keyframes heroTitleShimmer {
+          0% { background-position: 0% 50%; }
+          100% { background-position: 200% 50%; }
+        }
+
         .hero-title {
           font-size: 2.6rem;
-          font-weight: 500;
+          font-weight: 400;
           line-height: 1.12;
           letter-spacing: -0.04em;
-          color: var(--text-primary);
           margin: 0 0 1.25rem 0;
+          background: linear-gradient(180deg, #09090B 0%, #3F3F46 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+        [data-theme='dark'] .hero-title {
+          background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 55%, rgba(255, 255, 255, 0.72) 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 0 28px rgba(255, 255, 255, 0.16));
         }
         @media (min-width: 640px) {
           .hero-title {
@@ -202,14 +247,33 @@ export default function HeroSection({
         }
 
         .hero-title-highlight {
-          background: linear-gradient(135deg, #18181b 0%, #52525b 100%);
+          background: linear-gradient(
+            110deg,
+            #09090B 0%,
+            #52525B 38%,
+            #09090B 50%,
+            #52525B 62%,
+            #09090B 100%
+          );
+          background-size: 200% auto;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
+          animation: heroTitleShimmer 7s linear infinite;
         }
         [data-theme='dark'] .hero-title-highlight {
-          background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+          background: linear-gradient(
+            110deg,
+            rgba(255, 255, 255, 0.75) 0%,
+            #FFFFFF 38%,
+            #E9D5FF 50%,
+            #FFFFFF 62%,
+            rgba(255, 255, 255, 0.75) 100%
+          );
+          background-size: 200% auto;
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.22));
+          animation: heroTitleShimmer 7s linear infinite;
         }
 
         .hero-subtitle {
@@ -230,7 +294,7 @@ export default function HeroSection({
         .hero-search-wrap {
           position: relative;
           width: 100%;
-          max-width: 640px;
+          max-width: 560px;
           margin: 0 auto 1.25rem;
           z-index: 30;
         }
@@ -303,6 +367,8 @@ export default function HeroSection({
         }
 
         .hero-search-submit {
+          position: relative;
+          overflow: hidden;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -311,16 +377,44 @@ export default function HeroSection({
           padding: 0 15px;
           border-radius: 9px;
           border: none;
-          background: var(--accent-primary);
-          color: #ffffff;
+          background: #09090B;
+          color: #FFFFFF;
           font-size: 0.84rem;
           font-weight: 600;
           cursor: pointer;
           flex-shrink: 0;
-          transition: background 150ms ease;
+          transition: background 180ms ease, color 180ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+        }
+        .hero-search-submit::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+          transform: translateX(-120%);
+          transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+          pointer-events: none;
         }
         .hero-search-submit:hover {
-          background: var(--accent-hover);
+          background: #18181B;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 14px rgba(9, 9, 11, 0.18);
+        }
+        .hero-search-submit:hover::after {
+          transform: translateX(120%);
+        }
+        .hero-search-submit:active {
+          transform: translateY(0) scale(0.97);
+        }
+        [data-theme='dark'] .hero-search-submit {
+          background: #FFFFFF;
+          color: #09090B;
+        }
+        [data-theme='dark'] .hero-search-submit::after {
+          background: linear-gradient(115deg, transparent 20%, rgba(9, 9, 11, 0.12) 50%, transparent 80%);
+        }
+        [data-theme='dark'] .hero-search-submit:hover {
+          background: #F4F4F5;
+          box-shadow: 0 4px 16px rgba(255, 255, 255, 0.16);
         }
         .hero-search-submit:focus-visible {
           outline: 2px solid var(--accent-primary);
@@ -530,10 +624,12 @@ export default function HeroSection({
                     setIsOpen(true);
                   }}
                   onFocus={() => {
+                    setIsFocused(true);
                     if (trimmedQuery) setIsOpen(true);
                   }}
+                  onBlur={() => setIsFocused(false)}
                   onKeyDown={handleKeyDown}
-                  placeholder={`Search ${totalTools > 0 ? totalTools.toLocaleString() : '2,700'}+ AI tools (e.g. Cursor, Claude, video editing)...`}
+                  placeholder={SEARCH_PLACEHOLDER_TERMS[placeholderIndex]}
                   className="hero-search-field"
                 />
                 {query && (
@@ -550,8 +646,8 @@ export default function HeroSection({
                     <X size={16} />
                   </button>
                 )}
-                <button type="submit" className="hero-search-submit">
-                  Search
+                <button type="submit" className="hero-search-submit btn-anim-fill">
+                  <span>Search</span>
                 </button>
               </form>
 
@@ -687,7 +783,7 @@ export default function HeroSection({
               </Link>
               <Link
                 href="/submit"
-                className="btn-secondary banner-cta-btn"
+                className="btn-secondary btn-sheen banner-cta-btn"
                 style={{
                   padding: '8px 16px',
                   borderRadius: '10px',
@@ -700,7 +796,7 @@ export default function HeroSection({
                   minWidth: '155px',
                 }}
               >
-                Submit AI tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
+                Submit tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
               </Link>
             </motion.div>
           </div>

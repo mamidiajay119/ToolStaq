@@ -44,7 +44,7 @@ function ArrowList({ items, variant = 'default' }: { items: string[]; variant?: 
     return <span style={{ color: 'var(--text-muted)', fontSize: '0.825rem' }}>—</span>;
   }
 
-  const arrowColor = variant === 'success' ? '#10B981' : variant === 'danger' ? '#EF4444' : 'var(--accent-primary)';
+  const arrowColor = variant === 'success' ? '#10B981' : variant === 'danger' ? '#EF4444' : 'var(--text-primary)';
 
   return (
     <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
