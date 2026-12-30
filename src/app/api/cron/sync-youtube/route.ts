@@ -1,14 +1,16 @@
 import { type NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getServiceRoleClient } from '@/lib/supabase';
-import { searchTopToolVideos, YouTubeQuotaError } from '@/lib/youtube';
+import { refreshVideoMetadataBatch, searchTopToolVideos, YouTubeQuotaError } from '@/lib/youtube';
+import type { ToolVideoItem } from '@/types/youtube';
 
 export const dynamic = 'force-dynamic';
 
 // 80 tools × 101 units = 8,080 units/day (safely under 10,000 free daily YouTube quota)
 const DEFAULT_LIMIT = 80;
 const MAX_LIMIT = 90;
-const REFRESH_AGE_DAYS = 60;
+// Keep cached YouTube API metadata under YouTube's 30-day freshness requirement
+const REFRESH_AGE_DAYS = 25;
 
 interface ToolCandidate {
   slug: string;
@@ -52,6 +54,114 @@ export async function GET(request: NextRequest) {
 
   try {
     const client = getServiceRoleClient();
+
+    // ── 0. Cheaply refresh existing cached video metadata older than 25 days ─
+    // Uses videos.list (1 unit per 50 videos) to stay compliant with YouTube's 30-day rule.
+    const refreshCutoffIso = new Date(
+      Date.now() - REFRESH_AGE_DAYS * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    let metadataRefreshed = 0;
+    const { data: agingVideos } = await client
+      .from('tool_videos')
+      .select('tool_slug, video_id, extra_videos')
+      .eq('status', 'ok')
+      .not('video_id', 'is', null)
+      .lt('last_synced_at', refreshCutoffIso)
+      .order('last_synced_at', { ascending: true })
+      .limit(100);
+
+    if (agingVideos && agingVideos.length > 0) {
+      const allIds = new Set<string>();
+      for (const row of agingVideos) {
+        if (row.video_id) allIds.add(row.video_id);
+        const extras = Array.isArray(row.extra_videos) ? (row.extra_videos as ToolVideoItem[]) : [];
+        for (const e of extras) {
+          if (e?.video_id) allIds.add(e.video_id);
+        }
+      }
+
+      const freshMap = await refreshVideoMetadataBatch(Array.from(allIds), youtubeApiKey);
+      const nowIso = new Date().toISOString();
+
+      for (const row of agingVideos) {
+        const freshPrimary = row.video_id ? freshMap.get(row.video_id) : undefined;
+        const rawExtras = Array.isArray(row.extra_videos)
+          ? (row.extra_videos as ToolVideoItem[])
+          : [];
+        const freshExtras: ToolVideoItem[] = rawExtras
+          .map((e): ToolVideoItem | null => {
+            const f = freshMap.get(e.video_id);
+            if (!f) return null;
+            return {
+              ...e,
+              title: f.title || e.title,
+              channel_title: f.channelTitle || e.channel_title,
+              published_at: f.publishedAt || e.published_at,
+              duration_seconds: f.durationSeconds || e.duration_seconds,
+              view_count: f.viewCount,
+              like_count: f.likeCount,
+              thumbnail_url: f.thumbnailUrl || e.thumbnail_url,
+            };
+          })
+          .filter((e): e is ToolVideoItem => e !== null);
+
+        if (freshPrimary) {
+          await client
+            .from('tool_videos')
+            .update({
+              title: freshPrimary.title,
+              channel_title: freshPrimary.channelTitle,
+              published_at: freshPrimary.publishedAt,
+              duration_seconds: freshPrimary.durationSeconds,
+              view_count: freshPrimary.viewCount,
+              like_count: freshPrimary.likeCount,
+              thumbnail_url: freshPrimary.thumbnailUrl,
+              extra_videos: freshExtras,
+              last_synced_at: nowIso,
+            })
+            .eq('tool_slug', row.tool_slug);
+          metadataRefreshed += 1;
+        } else if (freshExtras.length > 0) {
+          // Primary was deleted/unlisted; promote first surviving extra video
+          const [promoted, ...rest] = freshExtras;
+          await client
+            .from('tool_videos')
+            .update({
+              video_id: promoted.video_id,
+              title: promoted.title,
+              channel_title: promoted.channel_title,
+              published_at: promoted.published_at,
+              duration_seconds: promoted.duration_seconds,
+              view_count: promoted.view_count,
+              like_count: promoted.like_count,
+              thumbnail_url: promoted.thumbnail_url,
+              extra_videos: rest,
+              last_synced_at: nowIso,
+            })
+            .eq('tool_slug', row.tool_slug);
+          metadataRefreshed += 1;
+        } else {
+          // All cached videos became unavailable — clear metadata so it can be re-searched
+          await client
+            .from('tool_videos')
+            .update({
+              video_id: null,
+              title: null,
+              channel_title: null,
+              published_at: null,
+              duration_seconds: null,
+              view_count: null,
+              like_count: null,
+              thumbnail_url: null,
+              extra_videos: [],
+              status: 'none',
+              last_synced_at: nowIso,
+            })
+            .eq('tool_slug', row.tool_slug);
+        }
+      }
+    }
 
     // ── 1. Load existing synced slugs to build a prioritized work queue ──────
     const existingSlugs = new Set<string>();
@@ -252,6 +362,7 @@ export async function GET(request: NextRequest) {
         ? 'YouTube sync stopped early due to daily quota'
         : 'YouTube video sync completed',
       queued: queue.length,
+      metadataRefreshed,
       matched,
       noMatch,
       errors,
