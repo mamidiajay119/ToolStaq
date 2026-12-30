@@ -10,9 +10,11 @@ import type { Tool } from '@/types/tool';
 import ToolCard from '@/components/tools/ToolCard';
 import ToolHero from '@/components/tools/ToolHero';
 import GitHubHealthCard from '@/components/tools/GitHubHealthCard';
+import ToolHNDiscussionsCard from '@/components/tools/ToolHNDiscussionsCard';
 import ToolPreviewCard from '@/components/tools/ToolPreviewCard';
 import ToolVideoCard from '@/components/tools/ToolVideoCard';
 import { getGitHubMetricsByEntity } from '@/lib/github';
+import { getToolHNDiscussionsBySlug } from '@/lib/hn';
 import { getToolScreenshotBySlug } from '@/lib/screenshots';
 import { getToolVideoBySlug, toIso8601Duration } from '@/lib/youtube';
 
@@ -81,13 +83,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const categorySlug = slugifyCategory(tool.primary_category);
   const baseUpvotes = getInitialUpvotes(tool.slug, tool.is_recommended);
 
-  // Fetch alternative tools, live GitHub health metrics (open-source only), tutorial videos, and website preview in parallel
+  // Fetch alternative tools, live GitHub health metrics (open-source only), tutorial videos, website preview, and HN discussions in parallel
   const altNames = (tool.alternatives || []).slice(0, 3);
-  const [alternativeTools, githubMetrics, toolVideo, toolScreenshot] = await Promise.all([
+  const [alternativeTools, githubMetrics, toolVideo, toolScreenshot, hnDiscussions] = await Promise.all([
     getToolsByNames(altNames),
     tool.open_source ? getGitHubMetricsByEntity('tool', tool.slug) : Promise.resolve(null),
     getToolVideoBySlug(tool.slug),
     getToolScreenshotBySlug(tool.slug),
+    getToolHNDiscussionsBySlug(tool.slug),
   ]);
 
   // JSON-LD structured data
@@ -174,9 +177,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{tool.tool_name}</span>
         </nav>
 
-        <div className="tool-page-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '2.5rem', alignItems: 'start' }}>
+        <div className="tool-page-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '2.5rem', alignItems: 'start' }}>
           {/* ── Main Content ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', minWidth: 0 }}>
             {/* Hero — animated client component */}
             <ToolHero
               toolName={tool.tool_name}
@@ -374,9 +377,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           </div>
 
           {/* ── Sidebar ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'sticky', top: '80px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'sticky', top: '80px', minWidth: 0 }}>
             {/* Open-Source Health (only rendered when a verified GitHub repo is synced) */}
             {githubMetrics && <GitHubHealthCard metrics={githubMetrics} />}
+
+            {/* Hacker News Developer Discussions (only rendered when verified threads exist) */}
+            {hnDiscussions && (
+              <ToolHNDiscussionsCard discussions={hnDiscussions} toolName={tool.tool_name} />
+            )}
 
             {/* Quick Info */}
             <div className="glass-card" style={{ padding: '1.5rem', borderRadius: '16px' }}>
@@ -437,7 +445,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         {/* Responsive overrides */}
         <style>{`
           @media (max-width: 900px) {
-            .tool-page-grid { grid-template-columns: 1fr !important; }
+            .tool-page-grid { grid-template-columns: minmax(0, 1fr) !important; }
           }
         `}</style>
       </div>
