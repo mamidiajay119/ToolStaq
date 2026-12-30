@@ -262,10 +262,10 @@ export default function ProvidersClient({ providers, toolCounts }: ProvidersClie
                 </button>
                 <Link
                   href="/submit"
-                  className="btn-secondary banner-cta-btn"
+                  className="btn-secondary btn-sheen banner-cta-btn"
                   style={{ padding: '9px 18px', borderRadius: '10px', fontSize: '0.85rem', fontWeight: 500, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', minWidth: '175px' }}
                 >
-                  Submit a tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
+                  Submit tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
                 </Link>
               </div>
 

@@ -211,7 +211,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {tool.core_features_rich.split('\n').filter(Boolean).map((f, i) => (
                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                             <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '4px' }} />
+                             <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
                              <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
                            </div>
                         ))}
@@ -220,7 +220,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         {tool.core_features.map((f, i) => (
                           <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                            <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '4px' }} />
+                            <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
                             <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f}</span>
                           </div>
                         ))}
@@ -246,7 +246,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: tool.target_user_persona.length > 0 ? '1rem' : 0 }}>
                           {cleanBestFor.map((b, i) => (
                             <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                              <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '4px' }} />
+                              <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
                               <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{b}</span>
                             </div>
                           ))}
@@ -293,7 +293,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {tool.technical_architecture.split('\n').filter(Boolean).map((f, i) => (
                          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                           <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '4px' }} />
+                           <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
                            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
                          </div>
                       ))}
@@ -313,7 +313,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       {tool.pricing_details.split('\n').filter(Boolean).map((f, i) => (
                          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                           <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '4px' }} />
+                           <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
                            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
                          </div>
                       ))}

@@ -118,12 +118,13 @@ export default async function HomePage() {
           transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
         }
         .how-card:hover {
-          border-color: var(--accent-primary);
+          border-color: rgba(9, 9, 11, 0.35);
           transform: translateY(-3px);
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+          box-shadow: 0 12px 32px rgba(9, 9, 11, 0.1);
         }
         [data-theme='dark'] .how-card:hover {
-          box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+          border-color: rgba(255, 255, 255, 0.35);
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
         }
 
         .trending-grid {
@@ -174,8 +175,8 @@ export default async function HomePage() {
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.925rem', margin: '0 0 0.5rem 0', maxWidth: '560px' }}>
                 Top-rated AI tools curated directly from developer community signals.
               </p>
-              <Link href="/tools" className="btn-secondary" style={{ fontSize: '0.84rem', padding: '8px 16px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                View directory <ChevronRight size={14} />
+              <Link href="/tools" className="btn-secondary btn-sheen" style={{ fontSize: '0.84rem', padding: '8px 16px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                Browse directory <ChevronRight size={14} />
               </Link>
             </div>
 
@@ -297,11 +298,11 @@ export default async function HomePage() {
               </p>
 
               <div className="banner-cta-group center">
-                <Link href="/submit" className="btn-primary banner-cta-btn" style={{ fontSize: '0.85rem', padding: '8px 16px', borderRadius: '10px', minWidth: '155px', justifyContent: 'center' }}>
+                <Link href="/submit" className="btn-secondary btn-sheen banner-cta-btn" style={{ fontSize: '0.85rem', fontWeight: 500, padding: '8px 16px', borderRadius: '10px', minWidth: '155px', justifyContent: 'center' }}>
                   Submit tool <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
                 </Link>
-                <Link href="/tools" className="btn-secondary banner-cta-btn" style={{ fontSize: '0.85rem', padding: '8px 16px', borderRadius: '10px', minWidth: '155px', justifyContent: 'center' }}>
-                  Browse directory <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
+                <Link href="/tools" className="btn-primary banner-cta-btn" style={{ fontSize: '0.85rem', padding: '8px 16px', borderRadius: '10px', minWidth: '155px', justifyContent: 'center' }}>
+                  Explore directory <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.75 }} />
                 </Link>
               </div>
             </div>

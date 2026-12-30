@@ -112,8 +112,10 @@ export default function Header() {
         {/* Right: Actions */}
         <div className="header-actions hidden-mobile">
           <ThemeToggle />
-          <Link href="/newsletter" className="btn-primary" style={{ padding: '6px 18px', borderRadius: '10px', fontSize: '0.825rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            Subscribe <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
+          <Link href="/newsletter" className="btn-anim-beam">
+            <span className="btn-anim-beam-inner">
+              Subscribe <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />
+            </span>
           </Link>
         </div>
 
