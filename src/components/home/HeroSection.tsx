@@ -455,7 +455,7 @@ export default function HeroSection({
         }
         [data-theme='dark'] .hero-search-result:hover,
         [data-theme='dark'] .hero-search-result[data-active='true'] {
-          background: rgba(139, 92, 246, 0.14);
+          background: rgba(255, 255, 255, 0.08);
         }
 
         .hero-search-footer {
@@ -474,7 +474,7 @@ export default function HeroSection({
           background: var(--bg-secondary);
         }
         [data-theme='dark'] .hero-search-footer:hover {
-          background: rgba(139, 92, 246, 0.12);
+          background: rgba(255, 255, 255, 0.06);
         }
 
         /* Quick-Jump Category Links */

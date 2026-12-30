@@ -386,11 +386,11 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
         }
         [data-theme='dark'] .news-marquee-title-card {
           background: rgba(255, 255, 255, 0.035);
-          border-color: rgba(167, 139, 250, 0.18);
+          border-color: rgba(255, 255, 255, 0.12);
         }
         [data-theme='dark'] .news-marquee-title-card:hover {
-          background: rgba(139, 92, 246, 0.1);
-          border-color: rgba(167, 139, 250, 0.45);
+          background: rgba(255, 255, 255, 0.07);
+          border-color: rgba(255, 255, 255, 0.35);
         }
 
         /* ── Centered Category Pills Bar ── */
@@ -402,7 +402,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           flex-wrap: nowrap;
           white-space: nowrap;
           margin-bottom: 2.5rem;
-          padding-bottom: 1rem;
+          padding: 8px 4px 1rem;
           border-bottom: 1px solid var(--border-subtle);
           scrollbar-width: none;
           -ms-overflow-style: none;
@@ -434,17 +434,23 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 4px 12px;
+          min-height: 36px;
+          padding: 6px 14px;
           border-radius: 99px;
-          font-size: 0.75rem;
+          font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
           transition: all 180ms ease;
           background: #ffffff;
           border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+          box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
           color: #3f3f46;
+        }
+        @media (pointer: coarse) {
+          .news-pill {
+            min-height: 44px;
+          }
         }
 
         .news-pill:hover {
@@ -737,8 +743,8 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                         <Clock size={12} /> {article.readTime}
                       </span>
                       {article.view_count > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--accent-text)', fontWeight: 600 }}>
-                          <Eye size={12} /> {article.view_count.toLocaleString()} reads
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
+                          <Eye size={12} /> {article.view_count.toLocaleString()} {article.view_count === 1 ? 'read' : 'reads'}
                         </span>
                       )}
                     </div>
@@ -819,7 +825,7 @@ export default function NewsClient({ newsArticles, topArticles }: NewsClientProp
                         <Clock size={12} /> {article.readTime}
                       </span>
                       {article.view_count > 0 && (
-                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--accent-text)', fontWeight: 600 }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
                           <Eye size={12} /> {article.view_count.toLocaleString()}
                         </span>
                       )}

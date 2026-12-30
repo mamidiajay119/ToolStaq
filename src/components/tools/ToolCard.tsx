@@ -1,6 +1,8 @@
 import Link from 'next/link';
+import { Star } from 'lucide-react';
 import type { Tool } from '@/types/tool';
 import { getPricingLabel } from '@/lib/tools';
+import { formatCompactNumber, getActivityMeta } from '@/lib/github';
 import ToolLogo from '@/components/tools/ToolLogo';
 
 interface ToolCardProps {
@@ -58,9 +60,10 @@ export default function ToolCard({ tool, hideRecommendedBadge = false }: ToolCar
           </div>
         </div>
 
-        {/* Bottom: Pricing, Category */}
+        {/* Bottom: Pricing, Category, & Optional GitHub Health */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: '6px',
           marginTop: 'auto',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
@@ -70,6 +73,28 @@ export default function ToolCard({ tool, hideRecommendedBadge = false }: ToolCar
             <span className="monochrome-pill-badge-sm">
               {tool.primary_category}
             </span>
+            {tool.github && (() => {
+              const activity = getActivityMeta(tool.github.activity_status);
+              return (
+                <span
+                  className="monochrome-pill-badge-sm"
+                  title={`GitHub: ${tool.github.repo_full_name} · ${activity.label}`}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                >
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      background: activity.dotColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <Star size={10} style={{ opacity: 0.85 }} />
+                  {formatCompactNumber(tool.github.stars)}
+                </span>
+              );
+            })()}
           </div>
         </div>
 

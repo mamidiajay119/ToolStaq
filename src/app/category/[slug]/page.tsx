@@ -207,8 +207,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           overflow-x: auto;
           flex-wrap: nowrap;
           white-space: nowrap;
-          margin-bottom: 2rem;
-          padding-bottom: 0.5rem;
+          margin-bottom: 1.5rem;
+          padding: 8px 4px 14px;
           scrollbar-width: none;
           -ms-overflow-style: none;
         }
@@ -220,9 +220,10 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          padding: 3px 12px;
+          min-height: 36px;
+          padding: 6px 14px;
           border-radius: 99px;
-          font-size: 0.72rem;
+          font-size: 0.8rem;
           font-weight: 500;
           cursor: pointer;
           white-space: nowrap;
@@ -232,6 +233,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           box-shadow: 0 1.5px 4px rgba(0, 0, 0, 0.03);
           color: #3f3f46;
           text-decoration: none;
+        }
+        @media (pointer: coarse) {
+          .category-pill-btn {
+            min-height: 44px;
+          }
         }
 
         .category-pill-btn:hover {

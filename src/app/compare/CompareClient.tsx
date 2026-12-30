@@ -262,7 +262,7 @@ export default function CompareClient({ tools, initialSlugs }: CompareClientProp
     },
     {
       sectionTitle: 'Target Audience & Suitability',
-      icon: <Users size={18} style={{ color: '#8B5CF6' }} />,
+      icon: <Users size={18} style={{ color: 'var(--text-primary)' }} />,
       rows: [
         {
           label: 'Best For',
@@ -365,9 +365,9 @@ export default function CompareClient({ tools, initialSlugs }: CompareClientProp
           box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
         }
         .programmatic-compare-card:hover {
-          border-color: var(--accent-primary);
+          border-color: var(--border-accent);
           transform: translateY(-2px);
-          box-shadow: 0 8px 24px rgba(139, 92, 246, 0.12);
+          box-shadow: var(--shadow-hover);
         }
         .compare-cards-grid {
           display: grid;
@@ -552,21 +552,22 @@ export default function CompareClient({ tools, initialSlugs }: CompareClientProp
 
                     {/* Animated Pulsing VS Circle Badge */}
                     <motion.div
-                      animate={{ scale: [1, 1.1, 1], boxShadow: ['0 4px 14px rgba(139, 92, 246, 0.3)', '0 6px 20px rgba(139, 92, 246, 0.65)', '0 4px 14px rgba(139, 92, 246, 0.3)'] }}
+                      animate={{ scale: [1, 1.08, 1] }}
                       transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
                       style={{
                         zIndex: 5,
                         width: '36px',
                         height: '36px',
                         borderRadius: '50%',
-                        background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
-                        color: '#FFFFFF',
+                        background: 'var(--text-primary)',
+                        color: 'var(--bg-primary)',
                         fontWeight: 800,
                         fontSize: '0.75rem',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         border: '3px solid var(--bg-card)',
+                        boxShadow: 'var(--shadow-hover)',
                         flexShrink: 0,
                       }}
                     >
@@ -670,7 +671,7 @@ export default function CompareClient({ tools, initialSlugs }: CompareClientProp
                     justifyContent: 'center',
                     fontSize: '0.68rem',
                     fontWeight: 800,
-                    color: 'var(--accent-primary)',
+                    color: 'var(--text-primary)',
                     flexShrink: 0,
                   }}>
                     VS
@@ -715,7 +716,7 @@ export default function CompareClient({ tools, initialSlugs }: CompareClientProp
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
                     {item.categoryName}
                   </span>
-                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--accent-primary)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     Compare <ChevronRight size={14} />
                   </span>
                 </div>

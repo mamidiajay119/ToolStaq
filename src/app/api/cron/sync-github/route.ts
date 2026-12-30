@@ -1,0 +1,179 @@
+import { type NextRequest } from 'next/server';
+import { revalidatePath } from 'next/cache';
+import { getServiceRoleClient } from '@/lib/supabase';
+import { fetchGitHubReposBatch } from '@/lib/github';
+import type { GitHubRepoMetrics } from '@/types/github';
+
+export const dynamic = 'force-dynamic';
+
+const MAX_REPOS_PER_RUN = 150;
+const FAILURE_THRESHOLD = 3;
+
+export async function GET(request: NextRequest) {
+  // ── Security: verify Cron secret (same pattern as /api/cron/refresh-news) ──
+  const authHeader = request.headers.get('authorization');
+  const secretParam = request.nextUrl.searchParams.get('secret');
+  const cronSecret = process.env.CRON_SECRET;
+
+  if (process.env.NODE_ENV === 'production' && !cronSecret) {
+    return Response.json(
+      { error: 'CRON_SECRET environment variable is missing' },
+      { status: 401 }
+    );
+  }
+
+  if (cronSecret) {
+    const isHeaderValid = authHeader === `Bearer ${cronSecret}`;
+    const isParamValid = secretParam === cronSecret;
+    if (!isHeaderValid && !isParamValid) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
+
+  const githubToken = process.env.GITHUB_TOKEN;
+  if (!githubToken) {
+    return Response.json({ error: 'GITHUB_TOKEN not configured' }, { status: 500 });
+  }
+
+  const limitParam = Number(request.nextUrl.searchParams.get('limit') || MAX_REPOS_PER_RUN);
+  const limit = Number.isFinite(limitParam)
+    ? Math.min(Math.max(1, Math.floor(limitParam)), 300)
+    : MAX_REPOS_PER_RUN;
+
+  try {
+    const client = getServiceRoleClient();
+
+    // ── 1. Fetch oldest synced (or never synced) active repo mappings ────────
+    const { data: rows, error: fetchError } = await client
+      .from('github_repos')
+      .select('id, entity_type, entity_slug, repo_full_name, consecutive_failures')
+      .neq('sync_status', 'unavailable')
+      .order('last_synced_at', { ascending: true, nullsFirst: true })
+      .limit(limit);
+
+    if (fetchError) throw fetchError;
+
+    const targetRows = (rows ?? []) as Pick<
+      GitHubRepoMetrics,
+      'id' | 'entity_type' | 'entity_slug' | 'repo_full_name' | 'consecutive_failures'
+    >[];
+
+    if (targetRows.length === 0) {
+      return Response.json({
+        message: 'No GitHub repositories queued for sync',
+        synced: 0,
+      });
+    }
+
+    // Deduplicate repo_full_name so shared repos (e.g. tool + provider) are queried once
+    const uniqueRepos = Array.from(
+      new Set(targetRows.map((r) => r.repo_full_name.toLowerCase()))
+    );
+
+    // ── 2. Fetch live metrics in batched GitHub GraphQL queries ──────────────
+    const { results, rateLimitRemaining, rateLimitResetAt } = await fetchGitHubReposBatch(
+      uniqueRepos,
+      githubToken
+    );
+
+    const byRepo = new Map(results.map((r) => [r.requestedName.toLowerCase(), r]));
+    const nowIso = new Date().toISOString();
+
+    let updatedCount = 0;
+    let failedCount = 0;
+    let unavailableCount = 0;
+    const pathsToRevalidate = new Set<string>(['/tools']);
+
+    // ── 3. Persist updates to Supabase ───────────────────────────────────────
+    for (const row of targetRows) {
+      const res = byRepo.get(row.repo_full_name.toLowerCase());
+      if (!res) continue; // skipped due to rate limit guard
+
+      if (res.found) {
+        const updatePayload: Record<string, unknown> = {
+          repo_full_name: res.canonicalFullName ?? row.repo_full_name.toLowerCase(),
+          repo_url: res.repoUrl ?? `https://github.com/${row.repo_full_name}`,
+          stars: res.stars ?? 0,
+          forks: res.forks ?? 0,
+          open_issues: res.openIssues ?? 0,
+          commits_90d: res.commits90d ?? null,
+          pushed_at: res.pushedAt ?? null,
+          latest_release_tag: res.latestReleaseTag ?? null,
+          latest_release_at: res.latestReleaseAt ?? null,
+          latest_release_url: res.latestReleaseUrl ?? null,
+          license_spdx: res.licenseSpdx ?? null,
+          default_branch: res.defaultBranch ?? null,
+          is_archived: Boolean(res.isArchived),
+          activity_status: res.activityStatus ?? 'unknown',
+          sync_status: 'ok',
+          consecutive_failures: 0,
+          last_error: null,
+          last_synced_at: nowIso,
+        };
+
+        const { error: updateErr } = await client
+          .from('github_repos')
+          .update(updatePayload)
+          .eq('id', row.id);
+
+        if (updateErr) {
+          console.error(`[cron/sync-github] Failed updating ${row.repo_full_name}:`, updateErr.message);
+          failedCount += 1;
+        } else {
+          updatedCount += 1;
+          if (row.entity_type === 'tool') {
+            pathsToRevalidate.add(`/tools/${row.entity_slug}`);
+          } else if (row.entity_type === 'provider') {
+            pathsToRevalidate.add(`/providers/${row.entity_slug}`);
+          }
+        }
+      } else {
+        const failures = (row.consecutive_failures ?? 0) + 1;
+        const isUnavailable = failures >= FAILURE_THRESHOLD;
+
+        const { error: updateErr } = await client
+          .from('github_repos')
+          .update({
+            sync_status: isUnavailable ? 'unavailable' : 'error',
+            consecutive_failures: failures,
+            last_error: (res.error || 'NOT_FOUND').slice(0, 250),
+            last_synced_at: nowIso,
+          })
+          .eq('id', row.id);
+
+        if (!updateErr) {
+          if (isUnavailable) unavailableCount += 1;
+          else failedCount += 1;
+        }
+      }
+    }
+
+    // ── 4. Revalidate affected ISR routes ────────────────────────────────────
+    for (const p of pathsToRevalidate) {
+      try {
+        revalidatePath(p);
+      } catch {
+        // Ignore revalidation errors in non-ISR contexts
+      }
+    }
+
+    console.log(
+      `[cron/sync-github] Synced ${updatedCount}/${targetRows.length} repos (errors=${failedCount}, unavailable=${unavailableCount}, rateLimitRemaining=${rateLimitRemaining})`
+    );
+
+    return Response.json({
+      message: 'GitHub metrics sync completed',
+      queued: targetRows.length,
+      uniqueReposQueried: uniqueRepos.length,
+      synced: updatedCount,
+      errors: failedCount,
+      markedUnavailable: unavailableCount,
+      rateLimitRemaining,
+      rateLimitResetAt,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[cron/sync-github] Error:', message);
+    return Response.json({ error: message }, { status: 500 });
+  }
+}
