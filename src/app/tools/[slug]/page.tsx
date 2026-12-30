@@ -81,11 +81,11 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const categorySlug = slugifyCategory(tool.primary_category);
   const baseUpvotes = getInitialUpvotes(tool.slug, tool.is_recommended);
 
-  // Fetch alternative tools, live GitHub health metrics, tutorial videos, and website preview in parallel
+  // Fetch alternative tools, live GitHub health metrics (open-source only), tutorial videos, and website preview in parallel
   const altNames = (tool.alternatives || []).slice(0, 3);
   const [alternativeTools, githubMetrics, toolVideo, toolScreenshot] = await Promise.all([
     getToolsByNames(altNames),
-    getGitHubMetricsByEntity('tool', tool.slug),
+    tool.open_source ? getGitHubMetricsByEntity('tool', tool.slug) : Promise.resolve(null),
     getToolVideoBySlug(tool.slug),
     getToolScreenshotBySlug(tool.slug),
   ]);

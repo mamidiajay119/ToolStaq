@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: '/tools/:slug',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, s-maxage=1800, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
           {
