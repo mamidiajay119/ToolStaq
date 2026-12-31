@@ -2,8 +2,8 @@ name: Cron - Sync YouTube Tool Tutorials
 
 on:
   schedule:
-    # Daily at 04:00 UTC (09:30 IST) — processes ~80 tools/day within free 10k YouTube quota
-    - cron: "0 4 * * *"
+    # Daily at 04:23 UTC (09:53 IST) — processes ~80 tools/day within free 10k YouTube quota
+    - cron: "23 4 * * *"
   workflow_dispatch:
 
 jobs:

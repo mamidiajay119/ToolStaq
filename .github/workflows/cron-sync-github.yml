@@ -2,8 +2,8 @@ name: Cron - Sync GitHub Repo Metrics
 
 on:
   schedule:
-    # Daily at 03:00 UTC (08:30 IST)
-    - cron: "0 3 * * *"
+    # Daily at 03:17 UTC (08:47 IST) — off :00 to avoid GitHub Actions queue drops
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 jobs:

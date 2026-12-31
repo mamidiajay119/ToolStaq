@@ -2,8 +2,8 @@ name: Cron - Sync Tool Website Screenshots
 
 on:
   schedule:
-    # Twice daily at 05:00 & 17:00 UTC (15 tools/run = 30/day, ~900/month within free 1k Browserless units)
-    - cron: "0 5,17 * * *"
+    # Twice daily at 05:37 & 17:37 UTC (15 tools/run = 30/day, ~900/month within free 1k Browserless units)
+    - cron: "37 5,17 * * *"
   workflow_dispatch:
 
 jobs:

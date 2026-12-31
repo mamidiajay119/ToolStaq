@@ -2,8 +2,8 @@ name: Cron - Refresh AI News
 
 on:
   schedule:
-    # Daily at 00:00 UTC (05:30 IST)
-    - cron: "0 0 * * *"
+    # Daily at 00:11 UTC (05:41 IST) — off :00 to avoid GitHub Actions top-of-hour queue drops
+    - cron: "11 0 * * *"
   workflow_dispatch:
 
 jobs:
