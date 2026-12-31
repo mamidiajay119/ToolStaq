@@ -263,6 +263,7 @@ export async function GET(request: NextRequest) {
     let quotaStopped = false;
     const revalidatedPaths: string[] = [];
     const upsertRows: Record<string, unknown>[] = [];
+    const errorRows: Record<string, unknown>[] = [];
 
     for (const tool of queue) {
       const nowIso = new Date().toISOString();
@@ -331,7 +332,7 @@ export async function GET(request: NextRequest) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error(`[cron/sync-youtube] Error for ${tool.slug}:`, msg);
         errors += 1;
-        upsertRows.push({
+        errorRows.push({
           tool_slug: tool.slug,
           tool_name: tool.tool_name,
           status: 'error',
@@ -346,6 +347,13 @@ export async function GET(request: NextRequest) {
         .from('tool_videos')
         .upsert(upsertRows, { onConflict: 'tool_slug' });
       if (upsertErr) throw upsertErr;
+    }
+
+    if (errorRows.length > 0) {
+      const { error: errUpsertErr } = await client
+        .from('tool_videos')
+        .upsert(errorRows, { onConflict: 'tool_slug' });
+      if (errUpsertErr) throw errUpsertErr;
     }
 
     // ── 3. Revalidate updated tool pages ─────────────────────────────────────

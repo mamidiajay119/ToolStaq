@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     // ── 1. Fetch oldest synced (or never synced) active repo mappings ────────
     const { data: rows, error: fetchError } = await client
       .from('github_repos')
-      .select('id, entity_type, entity_slug, entity_name, repo_full_name, repo_url, verification_method, consecutive_failures')
+      .select('id, entity_type, entity_slug, entity_name, repo_full_name, repo_url, verification_method, is_archived, activity_status, consecutive_failures')
       .neq('sync_status', 'unavailable')
       .order('last_synced_at', { ascending: true, nullsFirst: true })
       .limit(limit);
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
     const targetRows = (rows ?? []) as Pick<
       GitHubRepoMetrics,
-      'id' | 'entity_type' | 'entity_slug' | 'entity_name' | 'repo_full_name' | 'repo_url' | 'verification_method' | 'consecutive_failures'
+      'id' | 'entity_type' | 'entity_slug' | 'entity_name' | 'repo_full_name' | 'repo_url' | 'verification_method' | 'is_archived' | 'activity_status' | 'consecutive_failures'
     >[];
 
     if (targetRows.length === 0) {
@@ -84,15 +84,16 @@ export async function GET(request: NextRequest) {
     let unavailableCount = 0;
     const pathsToRevalidate = new Set<string>(['/tools']);
 
-    // ── 3. Persist updates to Supabase in a single batched upsert ────────────
-    const upsertRows: Record<string, unknown>[] = [];
+    // ── 3. Persist updates to Supabase in batched upserts (homogeneous shapes) ─
+    const okUpsertRows: Record<string, unknown>[] = [];
+    const errUpsertRows: Record<string, unknown>[] = [];
 
     for (const row of targetRows) {
       const res = byRepo.get(row.repo_full_name.toLowerCase());
       if (!res) continue; // skipped due to rate limit guard
 
       if (res.found) {
-        upsertRows.push({
+        okUpsertRows.push({
           id: row.id,
           entity_type: row.entity_type,
           entity_slug: row.entity_slug,
@@ -127,7 +128,7 @@ export async function GET(request: NextRequest) {
         const failures = (row.consecutive_failures ?? 0) + 1;
         const isUnavailable = failures >= FAILURE_THRESHOLD;
 
-        upsertRows.push({
+        errUpsertRows.push({
           id: row.id,
           entity_type: row.entity_type,
           entity_slug: row.entity_slug,
@@ -135,6 +136,8 @@ export async function GET(request: NextRequest) {
           verification_method: row.verification_method ?? 'manual',
           repo_full_name: row.repo_full_name,
           repo_url: row.repo_url ?? `https://github.com/${row.repo_full_name}`,
+          is_archived: Boolean(row.is_archived),
+          activity_status: row.activity_status ?? 'unknown',
           sync_status: isUnavailable ? 'unavailable' : 'error',
           consecutive_failures: failures,
           last_error: (res.error || 'NOT_FOUND').slice(0, 250),
@@ -146,13 +149,23 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    if (upsertRows.length > 0) {
+    if (okUpsertRows.length > 0) {
       const { error: upsertErr } = await client
         .from('github_repos')
-        .upsert(upsertRows, { onConflict: 'id' });
+        .upsert(okUpsertRows, { onConflict: 'id' });
       if (upsertErr) {
-        console.error('[cron/sync-github] Batched upsert failed:', upsertErr.message);
+        console.error('[cron/sync-github] Batched ok upsert failed:', upsertErr.message);
         throw upsertErr;
+      }
+    }
+
+    if (errUpsertRows.length > 0) {
+      const { error: errUpsertErr } = await client
+        .from('github_repos')
+        .upsert(errUpsertRows, { onConflict: 'id' });
+      if (errUpsertErr) {
+        console.error('[cron/sync-github] Batched error upsert failed:', errUpsertErr.message);
+        throw errUpsertErr;
       }
     }
 

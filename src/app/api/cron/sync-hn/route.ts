@@ -155,6 +155,7 @@ export async function GET(request: NextRequest) {
     let errors = 0;
     const revalidatedPaths: string[] = [];
     const upsertRows: Record<string, unknown>[] = [];
+    const errorRows: Record<string, unknown>[] = [];
 
     for (let i = 0; i < queue.length; i += CONCURRENCY) {
       const batch = queue.slice(i, i + CONCURRENCY);
@@ -215,13 +216,15 @@ export async function GET(request: NextRequest) {
       );
 
       for (const r of batchResults) {
-        upsertRows.push(r.row);
         if (r.outcome === 'matched') {
+          upsertRows.push(r.row);
           matched += 1;
           revalidatedPaths.push(`/tools/${r.slug}`);
         } else if (r.outcome === 'noMatch') {
+          upsertRows.push(r.row);
           noMatch += 1;
         } else {
+          errorRows.push(r.row);
           errors += 1;
         }
       }
@@ -232,6 +235,13 @@ export async function GET(request: NextRequest) {
         .from('tool_hn_discussions')
         .upsert(upsertRows, { onConflict: 'tool_slug' });
       if (upsertErr) throw upsertErr;
+    }
+
+    if (errorRows.length > 0) {
+      const { error: errUpsertErr } = await client
+        .from('tool_hn_discussions')
+        .upsert(errorRows, { onConflict: 'tool_slug' });
+      if (errUpsertErr) throw errUpsertErr;
     }
 
     // ── 3. Revalidate updated tool pages ───────────────────────────────────
