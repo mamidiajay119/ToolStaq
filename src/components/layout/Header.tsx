@@ -3,8 +3,39 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X, ChevronRight, ChevronDown, Newspaper, MessageSquare } from 'lucide-react';
+import {
+  Menu,
+  X,
+  ChevronRight,
+  ChevronDown,
+  Newspaper,
+  MessageSquare,
+  LayoutGrid,
+  Scale,
+  PlusCircle,
+} from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+
+const TOOLS_SUB_LINKS = [
+  {
+    href: '/tools',
+    label: 'Browse Tools',
+    description: 'Explore 2,700+ curated AI tools & models',
+    icon: LayoutGrid,
+  },
+  {
+    href: '/compare',
+    label: 'Compare',
+    description: 'Side-by-side pricing, features & specs',
+    icon: Scale,
+  },
+  {
+    href: '/submit',
+    label: 'Submit Tool',
+    description: 'Add your AI product to the directory',
+    icon: PlusCircle,
+  },
+];
 
 const NEWS_SUB_LINKS = [
   {
@@ -22,20 +53,18 @@ const NEWS_SUB_LINKS = [
 ];
 
 const NAV_LINKS = [
-  { href: '/tools', label: 'Tools' },
+  { href: '/tools', label: 'Tools', dropdownKey: 'tools' as const, subLinks: TOOLS_SUB_LINKS },
   { href: '/categories', label: 'Categories' },
   { href: '/providers', label: 'Providers' },
-  { href: '/news', label: 'News', hasDropdown: true },
-  { href: '/compare', label: 'Compare' },
-  { href: '/submit', label: 'Submit Tool' },
+  { href: '/news', label: 'News', dropdownKey: 'news' as const, subLinks: NEWS_SUB_LINKS },
 ];
 
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [newsOpen, setNewsOpen] = useState(false);
-  const newsDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<'tools' | 'news' | null>(null);
+  const dropdownRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -44,16 +73,18 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen && !newsOpen) return;
+    if (!menuOpen && !openDropdown) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenuOpen(false);
-        setNewsOpen(false);
+        setOpenDropdown(null);
       }
     };
     const onClickOutside = (e: MouseEvent) => {
-      if (newsDropdownRef.current && !newsDropdownRef.current.contains(e.target as Node)) {
-        setNewsOpen(false);
+      if (!openDropdown) return;
+      const activeEl = dropdownRefs.current[openDropdown];
+      if (activeEl && !activeEl.contains(e.target as Node)) {
+        setOpenDropdown(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -62,11 +93,11 @@ export default function Header() {
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mousedown', onClickOutside);
     };
-  }, [menuOpen, newsOpen]);
+  }, [menuOpen, openDropdown]);
 
   useEffect(() => {
     setMenuOpen(false);
-    setNewsOpen(false);
+    setOpenDropdown(null);
   }, [pathname]);
 
   return (
@@ -122,27 +153,29 @@ export default function Header() {
         {/* Center: Nav Links */}
         <nav className="center-nav hidden-mobile" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
-            if (item.hasDropdown) {
-              const isNewsActive =
-                pathname === '/news' ||
-                pathname.startsWith('/news/') ||
-                pathname === '/discussions' ||
-                pathname.startsWith('/discussions/');
+            if (item.dropdownKey && item.subLinks) {
+              const key = item.dropdownKey;
+              const isOpen = openDropdown === key;
+              const isGroupActive = item.subLinks.some(
+                (sub) => pathname === sub.href || pathname.startsWith(`${sub.href}/`)
+              );
 
               return (
                 <div
                   key={item.href}
-                  ref={newsDropdownRef}
+                  ref={(el) => {
+                    dropdownRefs.current[key] = el;
+                  }}
                   className="nav-dropdown-wrapper"
-                  onMouseEnter={() => setNewsOpen(true)}
-                  onMouseLeave={() => setNewsOpen(false)}
+                  onMouseEnter={() => setOpenDropdown(key)}
+                  onMouseLeave={() => setOpenDropdown((prev) => (prev === key ? null : prev))}
                 >
                   <button
                     type="button"
-                    aria-expanded={newsOpen}
+                    aria-expanded={isOpen}
                     aria-haspopup="menu"
-                    onClick={() => setNewsOpen((prev) => !prev)}
-                    className={`header-nav-link${isNewsActive ? ' active' : ''}`}
+                    onClick={() => setOpenDropdown((prev) => (prev === key ? null : key))}
+                    className={`header-nav-link${isGroupActive ? ' active' : ''}`}
                     style={{ border: 'none', cursor: 'pointer', gap: '4px' }}
                   >
                     {item.label}
@@ -152,15 +185,15 @@ export default function Header() {
                       aria-hidden="true"
                       style={{
                         opacity: 0.75,
-                        transform: newsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                         transition: 'transform 150ms ease',
                       }}
                     />
                   </button>
 
-                  {newsOpen && (
+                  {isOpen && (
                     <div className="nav-dropdown-menu" role="menu">
-                      {NEWS_SUB_LINKS.map((sub) => {
+                      {item.subLinks.map((sub) => {
                         const Icon = sub.icon;
                         const isSubActive =
                           pathname === sub.href || pathname.startsWith(`${sub.href}/`);
@@ -170,7 +203,7 @@ export default function Header() {
                             href={sub.href}
                             role="menuitem"
                             className={`nav-dropdown-item${isSubActive ? ' active' : ''}`}
-                            onClick={() => setNewsOpen(false)}
+                            onClick={() => setOpenDropdown(null)}
                           >
                             <span className="nav-dropdown-icon">
                               <Icon size={15} />
@@ -255,10 +288,10 @@ export default function Header() {
           }}
         >
           {NAV_LINKS.map((item) => {
-            if (item.hasDropdown) {
+            if (item.subLinks) {
               return (
                 <div key={item.href} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  {NEWS_SUB_LINKS.map((sub) => {
+                  {item.subLinks.map((sub) => {
                     const isSubActive =
                       pathname === sub.href || pathname.startsWith(`${sub.href}/`);
                     return (

@@ -160,12 +160,12 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
         }
         .hn-topic-chip:hover {
           color: var(--text-primary);
-          border-color: var(--border-accent, rgba(255, 102, 0, 0.4));
+          border-color: var(--border-accent);
         }
         .hn-topic-chip.active {
-          color: #ffffff;
-          background: #ff6600;
-          border-color: #ff6600;
+          color: var(--bg-primary);
+          background: var(--accent-primary);
+          border-color: var(--accent-primary);
         }
         .hn-seg-btn {
           display: inline-flex;
@@ -205,29 +205,47 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
           background: var(--bg-secondary);
           border-color: var(--border-subtle);
         }
-        .hn-feed-card {
+        .hn-feed-row {
           display: flex;
           align-items: flex-start;
           gap: 16px;
-          padding: 1.15rem 1.35rem;
-          border-radius: 14px;
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          transition: border-color 150ms ease, transform 150ms ease;
+          padding: 1.05rem 0.75rem;
+          margin: 0 -0.75rem;
+          border-radius: 10px;
+          transition: background 150ms ease;
         }
-        .hn-feed-card:hover {
-          border-color: rgba(255, 102, 0, 0.4);
-          transform: translateY(-1px);
+        .hn-feed-row:hover {
+          background: var(--bg-secondary);
+        }
+        .hn-feed-item {
+          position: relative;
+        }
+        .hn-score-link {
+          min-width: 48px;
+          padding: 4px 4px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 2px;
+          text-decoration: none;
+          flex-shrink: 0;
+          color: var(--text-secondary);
+          font-variant-numeric: tabular-nums;
+          transition: color 150ms ease;
+        }
+        .hn-score-link:hover {
+          color: var(--text-primary);
         }
         .hn-feed-title {
-          font-size: 1rem;
+          font-size: 0.98rem;
           font-weight: 500;
           color: var(--text-primary);
           line-height: 1.45;
           text-decoration: none;
         }
         .hn-feed-title:hover {
-          color: #ff6600;
+          text-decoration: underline;
+          text-underline-offset: 3px;
         }
         .hn-tool-badge {
           display: inline-flex;
@@ -254,9 +272,10 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
           flex-wrap: wrap;
         }
         @media (max-width: 640px) {
-          .hn-feed-card {
-            gap: 12px;
-            padding: 1rem;
+          .hn-feed-row {
+            gap: 10px;
+            padding: 0.95rem 0.5rem;
+            margin: 0 -0.5rem;
           }
           .hn-search-form {
             width: 100%;
@@ -301,7 +320,7 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
                 fontWeight: 600,
                 textTransform: 'uppercase',
                 letterSpacing: '0.06em',
-                color: '#ff6600',
+                color: 'var(--text-muted)',
               }}
             >
               Hacker News Pulse
@@ -354,16 +373,15 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
         </Link>
       </div>
 
-      {/* ── Filter Bar ── */}
+      {/* ── Filter Bar (Canvas-first) ── */}
       <div
-        className="glass-card"
         style={{
-          padding: '1.15rem 1.25rem',
-          borderRadius: '16px',
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem',
-          marginBottom: '1.5rem',
+          paddingBottom: '1.25rem',
+          borderBottom: '1px solid var(--border-subtle)',
+          marginBottom: '0.25rem',
         }}
       >
         {/* Topic Chips */}
@@ -379,8 +397,6 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
             </button>
           ))}
         </div>
-
-        <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
 
         {/* Sort + Time Window + Search */}
         <div className="hn-controls-row">
@@ -400,7 +416,7 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
                 onClick={() => handleSortChange('top')}
                 className={`hn-seg-btn${sort === 'top' ? ' active' : ''}`}
               >
-                <Flame size={13} style={{ color: sort === 'top' ? '#ff6600' : 'inherit' }} />
+                <Flame size={13} />
                 Top
               </button>
               <button
@@ -521,26 +537,30 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
 
       {/* ── Discussions List ── */}
       {loading ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingTop: '0.5rem' }}>
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
               style={{
-                height: '86px',
-                borderRadius: '14px',
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                opacity: 0.55,
+                height: '72px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px',
+                opacity: 0.45,
               }}
-            />
+            >
+              <div style={{ width: '40px', height: '32px', borderRadius: '6px', background: 'var(--bg-secondary)' }} />
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ width: '65%', height: '14px', borderRadius: '4px', background: 'var(--bg-secondary)' }} />
+                <div style={{ width: '35%', height: '11px', borderRadius: '4px', background: 'var(--bg-secondary)' }} />
+              </div>
+            </div>
           ))}
         </div>
       ) : feed.stories.length === 0 ? (
         <div
-          className="glass-card"
           style={{
-            padding: '3rem 1.5rem',
-            borderRadius: '16px',
+            padding: '3.5rem 1.5rem',
             textAlign: 'center',
             display: 'flex',
             flexDirection: 'column',
@@ -571,158 +591,128 @@ export default function DiscussionsClient({ initialFeed, topics }: DiscussionsCl
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', paddingTop: '0.5rem' }}>
           {feed.stories.map((story) => {
             const primaryHref = story.story_url || story.hn_url;
             return (
-              <article key={story.object_id} className="hn-feed-card">
-                {/* Score column */}
-                <a
-                  href={story.hn_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="View on Hacker News"
-                  style={{
-                    minWidth: '52px',
-                    padding: '8px 6px',
-                    borderRadius: '10px',
-                    background: 'rgba(255, 102, 0, 0.09)',
-                    border: '1px solid rgba(255, 102, 0, 0.22)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '2px',
-                    textDecoration: 'none',
-                    flexShrink: 0,
-                  }}
-                >
-                  <ArrowUp size={13} strokeWidth={2.5} style={{ color: '#ff6600' }} />
-                  <span
-                    style={{
-                      fontSize: '0.84rem',
-                      fontWeight: 600,
-                      color: 'var(--text-primary)',
-                      lineHeight: 1.1,
-                    }}
+              <div key={story.object_id} className="hn-feed-item">
+                <article className="hn-feed-row">
+                  {/* Unboxed score column */}
+                  <a
+                    href={story.hn_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="View on Hacker News"
+                    className="hn-score-link"
                   >
-                    {formatCompact(story.points)}
-                  </span>
-                </a>
-
-                {/* Content column */}
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-                    {story.is_show_hn && (
-                      <span
-                        style={{
-                          fontSize: '0.68rem',
-                          fontWeight: 600,
-                          padding: '2px 7px',
-                          borderRadius: '6px',
-                          background: 'rgba(255, 102, 0, 0.14)',
-                          color: '#ea580c',
-                          letterSpacing: '0.02em',
-                          flexShrink: 0,
-                        }}
-                      >
-                        Show HN
-                      </span>
-                    )}
-                    <a
-                      href={primaryHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hn-feed-title"
+                    <ArrowUp size={13} strokeWidth={2.5} />
+                    <span
+                      style={{
+                        fontSize: '0.84rem',
+                        fontWeight: 600,
+                        color: 'var(--text-primary)',
+                        lineHeight: 1.1,
+                      }}
                     >
-                      {story.title}
-                    </a>
-                    {story.domain && (
-                      <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                        ({story.domain})
-                      </span>
-                    )}
-                  </div>
+                      {formatCompact(story.points)}
+                    </span>
+                  </a>
 
-                  {/* Metadata & ToolStaq cross-link */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '10px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
+                  {/* Content column */}
+                  <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
+                      {story.is_show_hn && (
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 600,
+                            padding: '2px 7px',
+                            borderRadius: '6px',
+                            background: 'var(--bg-secondary)',
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--text-secondary)',
+                            letterSpacing: '0.02em',
+                            flexShrink: 0,
+                          }}
+                        >
+                          Show HN
+                        </span>
+                      )}
+                      <a
+                        href={primaryHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hn-feed-title"
+                      >
+                        {story.title}
+                      </a>
+                      {story.domain && (
+                        <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                          ({story.domain})
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Metadata & ToolStaq cross-link */}
                     <div
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '12px',
+                        justifyContent: 'space-between',
+                        gap: '10px',
                         flexWrap: 'wrap',
-                        fontSize: '0.78rem',
-                        color: 'var(--text-muted)',
                       }}
                     >
-                      <a
-                        href={story.hn_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <div
                         style={{
-                          display: 'inline-flex',
+                          display: 'flex',
                           alignItems: 'center',
-                          gap: '4px',
-                          color: 'var(--text-secondary)',
-                          textDecoration: 'none',
-                          fontWeight: 500,
+                          gap: '12px',
+                          flexWrap: 'wrap',
+                          fontSize: '0.78rem',
+                          color: 'var(--text-muted)',
                         }}
                       >
-                        <MessageSquare size={12} />
-                        {formatCompact(story.num_comments)}{' '}
-                        {story.num_comments === 1 ? 'comment' : 'comments'}
-                        <ExternalLink size={11} style={{ opacity: 0.65 }} />
-                      </a>
-                      <span>{formatTimeAgo(story.created_at)}</span>
-                      {story.author && <span>by {story.author}</span>}
-                    </div>
+                        <a
+                          href={story.hn_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            color: 'var(--text-secondary)',
+                            textDecoration: 'none',
+                            fontWeight: 500,
+                          }}
+                        >
+                          <MessageSquare size={12} />
+                          {formatCompact(story.num_comments)}{' '}
+                          {story.num_comments === 1 ? 'comment' : 'comments'}
+                          <ExternalLink size={11} style={{ opacity: 0.65 }} />
+                        </a>
+                        <span>{formatTimeAgo(story.created_at)}</span>
+                        {story.author && <span>by {story.author}</span>}
+                      </div>
 
-                    {story.matched_tool && (
-                      <Link
-                        href={`/tools/${story.matched_tool.slug}`}
-                        className="hn-tool-badge"
-                      >
-                        <Sparkles size={11} style={{ color: '#ff6600' }} />
-                        <span>{story.matched_tool.name} on ToolStaq</span>
-                        <ChevronRight size={12} style={{ opacity: 0.7 }} />
-                      </Link>
-                    )}
+                      {story.matched_tool && (
+                        <Link
+                          href={`/tools/${story.matched_tool.slug}`}
+                          className="hn-tool-badge"
+                        >
+                          <Sparkles size={11} style={{ color: 'var(--text-secondary)' }} />
+                          <span>{story.matched_tool.name} on ToolStaq</span>
+                          <ChevronRight size={12} style={{ opacity: 0.7 }} />
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </article>
+                </article>
+              </div>
             );
           })}
         </div>
       )}
-
-      {/* Attribution footer */}
-      <p
-        style={{
-          marginTop: '1.75rem',
-          fontSize: '0.76rem',
-          color: 'var(--text-muted)',
-          textAlign: 'center',
-        }}
-      >
-        Powered by the public{' '}
-        <a
-          href="https://hn.algolia.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: 'var(--text-secondary)', textDecoration: 'underline' }}
-        >
-          Hacker News Algolia API
-        </a>
-        . Refreshed every 15 minutes.
-      </p>
     </div>
   );
 }

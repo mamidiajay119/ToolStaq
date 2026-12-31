@@ -37,23 +37,16 @@ export default function ProductHuntLaunchCard({ launch, toolName }: ProductHuntL
     launch.name.trim().toLowerCase() !== toolName.trim().toLowerCase();
 
   return (
-    <div
-      className="glass-card"
-      style={{
-        padding: '1.5rem',
-        borderRadius: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.9rem',
-      }}
-    >
-      {/* Header */}
+    <div>
+      {/* Outside Section Header */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '8px',
+          marginBottom: '0.75rem',
+          padding: '0 2px',
         }}
       >
         <div
@@ -75,7 +68,7 @@ export default function ProductHuntLaunchCard({ launch, toolName }: ProductHuntL
             display: 'inline-flex',
             alignItems: 'center',
             gap: '3px',
-            padding: '3px 9px',
+            padding: '2px 9px',
             borderRadius: '999px',
             fontSize: '0.74rem',
             fontWeight: 600,
@@ -89,6 +82,18 @@ export default function ProductHuntLaunchCard({ launch, toolName }: ProductHuntL
           {formatCompactNumber(launch.votes_count)}
         </span>
       </div>
+
+      {/* Card Body */}
+      <div
+        className="glass-card"
+        style={{
+          padding: '1.25rem 1.35rem',
+          borderRadius: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.9rem',
+        }}
+      >
 
       {/* Launch title (only when distinct from tool name, e.g. sub-feature/model launch) + Tagline */}
       {(showLaunchTitle || launch.tagline) && (
@@ -180,6 +185,7 @@ export default function ProductHuntLaunchCard({ launch, toolName }: ProductHuntL
         <span>View Launch</span>
         <ExternalLink size={12} style={{ opacity: 0.75, flexShrink: 0 }} />
       </a>
+      </div>
     </div>
   );
 }

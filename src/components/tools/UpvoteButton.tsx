@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Star } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -14,6 +14,13 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
   const [hasVoted, setHasVoted] = useState(false);
   const [showThanks, setShowThanks] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const thanksTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (thanksTimerRef.current) clearTimeout(thanksTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     // Generate or fetch client browser fingerprint UUID
@@ -64,9 +71,11 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
     setHasVoted(isCastingVote);
     setUpvotesCount(c => originalHasVoted ? Math.max(0, c - 1) : c + 1);
 
+    if (thanksTimerRef.current) clearTimeout(thanksTimerRef.current);
+
     if (isCastingVote) {
       setShowThanks(true);
-      setTimeout(() => {
+      thanksTimerRef.current = setTimeout(() => {
         setShowThanks(false);
       }, 3500);
     } else {
@@ -133,39 +142,18 @@ export default function UpvoteButton({ toolSlug, initialUpvotes }: UpvoteButtonP
           style={{ transition: 'fill 150ms ease' }}
         />
         <span>
-          {upvotesCount === 0
-            ? 'Upvote'
-            : `${upvotesCount.toLocaleString()} ${upvotesCount === 1 ? 'upvote' : 'upvotes'}`}
+          {showThanks
+            ? 'Thanks'
+            : upvotesCount === 0
+              ? 'Upvote'
+              : `${upvotesCount.toLocaleString()} ${upvotesCount === 1 ? 'upvote' : 'upvotes'}`}
         </span>
       </button>
-      
-      {/* Dynamic thanks message auto-dismisses after 3.5 seconds */}
-      {showThanks && (
-        <span
-          role="status"
-          aria-live="polite"
-          style={{
-            fontSize: '0.80rem',
-            fontWeight: 500,
-            color: 'var(--text-secondary)',
-            whiteSpace: 'nowrap',
-            animation: 'fadeInOut 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          }}
-        >
-          Thanks for your vote.
-        </span>
-      )}
 
       <style>{`
         .upvote-btn:hover {
           background: ${hasVoted ? 'var(--accent-subtle)' : 'var(--bg-card)'} !important;
           border-color: var(--border-accent) !important;
-        }
-        @keyframes fadeInOut {
-          0% { opacity: 0; transform: translateX(-4px); }
-          12% { opacity: 1; transform: translateX(0); }
-          82% { opacity: 1; transform: translateX(0); }
-          100% { opacity: 0; transform: translateX(-4px); }
         }
       `}</style>
     </div>

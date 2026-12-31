@@ -35,7 +35,7 @@ export default function ToolPreviewCard({
     <section
       style={
         embedded
-          ? { padding: '1.75rem 2rem' }
+          ? undefined
           : {
               background: 'var(--bg-card)',
               border: 'var(--border-width, 1px) solid var(--border-subtle)',
@@ -44,11 +44,11 @@ export default function ToolPreviewCard({
             }
       }
     >
-      {/* Header — aligned with the 680px container */}
+      {/* Header — aligned with the preview container */}
       <div
         style={{
           width: '100%',
-          maxWidth: '680px',
+          maxWidth: embedded ? '740px' : '680px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -59,10 +59,10 @@ export default function ToolPreviewCard({
       >
         <p
           style={{
-            fontSize: '1.25rem',
-            fontWeight: 400,
+            fontSize: '1.2rem',
+            fontWeight: 500,
             color: 'var(--text-primary)',
-            letterSpacing: '-0.03em',
+            letterSpacing: '-0.025em',
             margin: 0,
           }}
         >
@@ -88,13 +88,14 @@ export default function ToolPreviewCard({
         style={{
           display: 'block',
           width: '100%',
-          maxWidth: '680px',
+          maxWidth: embedded ? '740px' : '680px',
           minWidth: 0,
           textDecoration: 'none',
           borderRadius: '12px',
           overflow: 'hidden',
           border: '1px solid var(--border-subtle)',
           background: 'var(--bg-secondary)',
+          boxShadow: 'var(--shadow-card)',
         }}
       >
         {/* Browser Chrome Bar */}
