@@ -4,6 +4,7 @@ import type { ToolVideo, ToolVideoItem } from '@/types/youtube';
 const YT_API_BASE = 'https://www.googleapis.com/youtube/v3';
 const MIN_DURATION_SECONDS = 90; // Exclude YouTube Shorts / tiny teasers
 const MAX_DURATION_SECONDS = 60 * 60; // Exclude multi-hour livestreams
+const MAX_VIDEO_AGE_MONTHS = 18; // Cap to last 1.5 years so only up-to-date AI tutorials appear
 const MIN_RELEVANCE_SCORE = 55;
 const MAX_VIDEOS_PER_TOOL = 3;
 
@@ -261,11 +262,11 @@ function scoreCandidate(params: {
     return { score: -1, isOfficial: false };
   }
 
-  // Reject ancient non-official videos (> 5 years old — prevents pre-AI movie/product collisions)
+  // Reject videos older than 1.5 years (18 months) so only up-to-date tutorials appear
   const publishedMs = new Date(params.publishedAt).getTime();
-  if (!official && !Number.isNaN(publishedMs)) {
+  if (!Number.isNaN(publishedMs)) {
     const ageMonths = (Date.now() - publishedMs) / (1000 * 60 * 60 * 24 * 30);
-    if (ageMonths > 60) {
+    if (ageMonths > MAX_VIDEO_AGE_MONTHS) {
       return { score: -1, isOfficial: false };
     }
   }
@@ -359,13 +360,12 @@ function scoreCandidate(params: {
     score += 5;
   }
 
-  // 5. Balanced recency (prefer current UIs without overriding popularity)
+  // 5. Balanced recency within the 18-month window
   if (!Number.isNaN(publishedMs)) {
     const ageMonths = (Date.now() - publishedMs) / (1000 * 60 * 60 * 24 * 30);
-    if (ageMonths <= 12) score += 12;
-    else if (ageMonths <= 24) score += 8;
-    else if (ageMonths <= 36) score += 3;
-    else if (ageMonths > 48) score -= 10;
+    if (ageMonths <= 6) score += 12;
+    else if (ageMonths <= 12) score += 8;
+    else if (ageMonths <= 18) score += 3;
   }
 
   return { score, isOfficial: official };
@@ -422,8 +422,8 @@ export async function searchTopToolVideos(
     ? `"${cleanName}" AI tutorial OR walkthrough OR "how to use" OR review`
     : `"${cleanName}" tutorial OR walkthrough OR "how to use" OR review`;
 
-  // Restrict to the last 5 years so pre-AI era movies/videos are never returned
-  const fiveYearsAgoIso = new Date(Date.now() - 5 * 365 * 24 * 60 * 60 * 1000).toISOString();
+  // Restrict to the last 1.5 years (18 months) so only current AI tutorials are returned
+  const cutoffIso = new Date(Date.now() - MAX_VIDEO_AGE_MONTHS * 30 * 24 * 60 * 60 * 1000).toISOString();
 
   const searchUrl = new URL(`${YT_API_BASE}/search`);
   searchUrl.searchParams.set('part', 'id');
@@ -431,7 +431,7 @@ export async function searchTopToolVideos(
   searchUrl.searchParams.set('q', query);
   searchUrl.searchParams.set('maxResults', '10');
   searchUrl.searchParams.set('order', 'relevance');
-  searchUrl.searchParams.set('publishedAfter', fiveYearsAgoIso);
+  searchUrl.searchParams.set('publishedAfter', cutoffIso);
   searchUrl.searchParams.set('videoEmbeddable', 'true');
   searchUrl.searchParams.set('videoSyndicated', 'true');
   searchUrl.searchParams.set('relevanceLanguage', 'en');
