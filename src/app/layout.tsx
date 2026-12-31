@@ -119,6 +119,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Footer />
           </div>
         </PostHogProvider>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-H0ZP5PQ70K"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-H0ZP5PQ70K');
+          `}
+        </Script>
         {process.env.NODE_ENV === 'production' && cfAnalyticsToken && (
           <Script
             src="https://static.cloudflareinsights.com/beacon.min.js"
