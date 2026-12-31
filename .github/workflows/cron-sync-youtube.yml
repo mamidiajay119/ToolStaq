@@ -2,23 +2,36 @@ name: Cron - Sync YouTube Tool Tutorials
 
 on:
   schedule:
-    # Daily at 04:23 UTC (09:53 IST) — processes ~80 tools/day within free 10k YouTube quota
+    # Daily at 04:23 UTC (09:53 IST) — 4 batches × 18 = 72 tools/day (~7,272 units, under 10k YouTube quota)
     - cron: "23 4 * * *"
   workflow_dispatch:
+    inputs:
+      batches:
+        description: "Number of 18-tool batches to run (1-5)"
+        required: false
+        default: "4"
 
 jobs:
   sync-youtube:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger /api/cron/sync-youtube
+      - name: Trigger /api/cron/sync-youtube in safe subrequest batches
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          BATCHES: ${{ github.event.inputs.batches || '4' }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
             echo "Error: CRON_SECRET repository secret is not set."
             exit 1
           fi
-          curl --fail-with-body -sS \
-            -H "Authorization: Bearer ${CRON_SECRET}" \
-            "https://toolstaq.com/api/cron/sync-youtube"
-          echo ""
+          for i in $(seq 1 "$BATCHES"); do
+            echo "=== YouTube batch $i / $BATCHES ==="
+            RESP=$(curl --fail-with-body -sS \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              "https://toolstaq.com/api/cron/sync-youtube?limit=18")
+            echo "$RESP"
+            if echo "$RESP" | grep -q '"quotaStopped":true'; then
+              echo "YouTube daily quota reached; stopping remaining batches."
+              break
+            fi
+          done

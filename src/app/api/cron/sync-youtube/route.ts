@@ -6,9 +6,10 @@ import type { ToolVideoItem } from '@/types/youtube';
 
 export const dynamic = 'force-dynamic';
 
-// 80 tools × 101 units = 8,080 units/day (safely under 10,000 free daily YouTube quota)
-const DEFAULT_LIMIT = 80;
-const MAX_LIMIT = 90;
+// Sized to stay safely under Cloudflare Workers Free 50-subrequest limit (~42 max).
+// GitHub Action loops 4× per day (4 × 18 = 72 tools/day = ~7,272 units, under 10k YouTube quota).
+const DEFAULT_LIMIT = 18;
+const MAX_LIMIT = 20;
 // Keep cached YouTube API metadata under YouTube's 30-day freshness requirement
 const REFRESH_AGE_DAYS = 25;
 
@@ -64,12 +65,12 @@ export async function GET(request: NextRequest) {
     let metadataRefreshed = 0;
     const { data: agingVideos } = await client
       .from('tool_videos')
-      .select('tool_slug, video_id, extra_videos')
+      .select('tool_slug, tool_name, video_id, extra_videos')
       .eq('status', 'ok')
       .not('video_id', 'is', null)
       .lt('last_synced_at', refreshCutoffIso)
       .order('last_synced_at', { ascending: true })
-      .limit(100);
+      .limit(20);
 
     if (agingVideos && agingVideos.length > 0) {
       const allIds = new Set<string>();
@@ -83,6 +84,7 @@ export async function GET(request: NextRequest) {
 
       const freshMap = await refreshVideoMetadataBatch(Array.from(allIds), youtubeApiKey);
       const nowIso = new Date().toISOString();
+      const refreshUpsertRows: Record<string, unknown>[] = [];
 
       for (const row of agingVideos) {
         const freshPrimary = row.video_id ? freshMap.get(row.video_id) : undefined;
@@ -107,58 +109,67 @@ export async function GET(request: NextRequest) {
           .filter((e): e is ToolVideoItem => e !== null);
 
         if (freshPrimary) {
-          await client
-            .from('tool_videos')
-            .update({
-              title: freshPrimary.title,
-              channel_title: freshPrimary.channelTitle,
-              published_at: freshPrimary.publishedAt,
-              duration_seconds: freshPrimary.durationSeconds,
-              view_count: freshPrimary.viewCount,
-              like_count: freshPrimary.likeCount,
-              thumbnail_url: freshPrimary.thumbnailUrl,
-              extra_videos: freshExtras,
-              last_synced_at: nowIso,
-            })
-            .eq('tool_slug', row.tool_slug);
+          refreshUpsertRows.push({
+            tool_slug: row.tool_slug,
+            tool_name: row.tool_name,
+            video_id: row.video_id,
+            title: freshPrimary.title,
+            channel_title: freshPrimary.channelTitle,
+            published_at: freshPrimary.publishedAt,
+            duration_seconds: freshPrimary.durationSeconds,
+            view_count: freshPrimary.viewCount,
+            like_count: freshPrimary.likeCount,
+            thumbnail_url: freshPrimary.thumbnailUrl,
+            extra_videos: freshExtras,
+            status: 'ok',
+            last_synced_at: nowIso,
+          });
           metadataRefreshed += 1;
         } else if (freshExtras.length > 0) {
           // Primary was deleted/unlisted; promote first surviving extra video
           const [promoted, ...rest] = freshExtras;
-          await client
-            .from('tool_videos')
-            .update({
-              video_id: promoted.video_id,
-              title: promoted.title,
-              channel_title: promoted.channel_title,
-              published_at: promoted.published_at,
-              duration_seconds: promoted.duration_seconds,
-              view_count: promoted.view_count,
-              like_count: promoted.like_count,
-              thumbnail_url: promoted.thumbnail_url,
-              extra_videos: rest,
-              last_synced_at: nowIso,
-            })
-            .eq('tool_slug', row.tool_slug);
+          refreshUpsertRows.push({
+            tool_slug: row.tool_slug,
+            tool_name: row.tool_name,
+            video_id: promoted.video_id,
+            title: promoted.title,
+            channel_title: promoted.channel_title,
+            published_at: promoted.published_at,
+            duration_seconds: promoted.duration_seconds,
+            view_count: promoted.view_count,
+            like_count: promoted.like_count,
+            thumbnail_url: promoted.thumbnail_url,
+            extra_videos: rest,
+            status: 'ok',
+            last_synced_at: nowIso,
+          });
           metadataRefreshed += 1;
         } else {
           // All cached videos became unavailable — clear metadata so it can be re-searched
-          await client
-            .from('tool_videos')
-            .update({
-              video_id: null,
-              title: null,
-              channel_title: null,
-              published_at: null,
-              duration_seconds: null,
-              view_count: null,
-              like_count: null,
-              thumbnail_url: null,
-              extra_videos: [],
-              status: 'none',
-              last_synced_at: nowIso,
-            })
-            .eq('tool_slug', row.tool_slug);
+          refreshUpsertRows.push({
+            tool_slug: row.tool_slug,
+            tool_name: row.tool_name,
+            video_id: null,
+            title: null,
+            channel_title: null,
+            published_at: null,
+            duration_seconds: null,
+            view_count: null,
+            like_count: null,
+            thumbnail_url: null,
+            extra_videos: [],
+            status: 'none',
+            last_synced_at: nowIso,
+          });
+        }
+      }
+
+      if (refreshUpsertRows.length > 0) {
+        const { error: refreshErr } = await client
+          .from('tool_videos')
+          .upsert(refreshUpsertRows, { onConflict: 'tool_slug' });
+        if (refreshErr) {
+          console.error('[cron/sync-youtube] Batched metadata refresh error:', refreshErr.message);
         }
       }
     }
@@ -245,12 +256,13 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // ── 2. Search YouTube & upsert results one by one (stops cleanly on quota) ─
+    // ── 2. Search YouTube & batch-upsert once at the end (stops cleanly on quota) ─
     let matched = 0;
     let noMatch = 0;
     let errors = 0;
     let quotaStopped = false;
     const revalidatedPaths: string[] = [];
+    const upsertRows: Record<string, unknown>[] = [];
 
     for (const tool of queue) {
       const nowIso = new Date().toISOString();
@@ -271,55 +283,43 @@ export async function GET(request: NextRequest) {
         }));
 
         if (best) {
-          const { error: upsertErr } = await client
-            .from('tool_videos')
-            .upsert(
-              {
-                tool_slug: tool.slug,
-                tool_name: tool.tool_name,
-                video_id: best.videoId,
-                title: best.title,
-                channel_title: best.channelTitle,
-                published_at: best.publishedAt,
-                duration_seconds: best.durationSeconds,
-                view_count: best.viewCount,
-                like_count: best.likeCount,
-                thumbnail_url: best.thumbnailUrl,
-                relevance_score: best.relevanceScore,
-                extra_videos: extraVideos,
-                status: 'ok',
-                last_error: null,
-                last_synced_at: nowIso,
-              },
-              { onConflict: 'tool_slug' }
-            );
-          if (upsertErr) throw upsertErr;
+          upsertRows.push({
+            tool_slug: tool.slug,
+            tool_name: tool.tool_name,
+            video_id: best.videoId,
+            title: best.title,
+            channel_title: best.channelTitle,
+            published_at: best.publishedAt,
+            duration_seconds: best.durationSeconds,
+            view_count: best.viewCount,
+            like_count: best.likeCount,
+            thumbnail_url: best.thumbnailUrl,
+            relevance_score: best.relevanceScore,
+            extra_videos: extraVideos,
+            status: 'ok',
+            last_error: null,
+            last_synced_at: nowIso,
+          });
           matched += 1;
           revalidatedPaths.push(`/tools/${tool.slug}`);
         } else {
-          const { error: upsertErr } = await client
-            .from('tool_videos')
-            .upsert(
-              {
-                tool_slug: tool.slug,
-                tool_name: tool.tool_name,
-                video_id: null,
-                title: null,
-                channel_title: null,
-                published_at: null,
-                duration_seconds: null,
-                view_count: null,
-                like_count: null,
-                thumbnail_url: null,
-                relevance_score: 0,
-                extra_videos: [],
-                status: 'none',
-                last_error: null,
-                last_synced_at: nowIso,
-              },
-              { onConflict: 'tool_slug' }
-            );
-          if (upsertErr) throw upsertErr;
+          upsertRows.push({
+            tool_slug: tool.slug,
+            tool_name: tool.tool_name,
+            video_id: null,
+            title: null,
+            channel_title: null,
+            published_at: null,
+            duration_seconds: null,
+            view_count: null,
+            like_count: null,
+            thumbnail_url: null,
+            relevance_score: 0,
+            extra_videos: [],
+            status: 'none',
+            last_error: null,
+            last_synced_at: nowIso,
+          });
           noMatch += 1;
         }
       } catch (err) {
@@ -331,17 +331,21 @@ export async function GET(request: NextRequest) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error(`[cron/sync-youtube] Error for ${tool.slug}:`, msg);
         errors += 1;
-        await client.from('tool_videos').upsert(
-          {
-            tool_slug: tool.slug,
-            tool_name: tool.tool_name,
-            status: 'error',
-            last_error: msg.slice(0, 250),
-            last_synced_at: nowIso,
-          },
-          { onConflict: 'tool_slug' }
-        );
+        upsertRows.push({
+          tool_slug: tool.slug,
+          tool_name: tool.tool_name,
+          status: 'error',
+          last_error: msg.slice(0, 250),
+          last_synced_at: nowIso,
+        });
       }
+    }
+
+    if (upsertRows.length > 0) {
+      const { error: upsertErr } = await client
+        .from('tool_videos')
+        .upsert(upsertRows, { onConflict: 'tool_slug' });
+      if (upsertErr) throw upsertErr;
     }
 
     // ── 3. Revalidate updated tool pages ─────────────────────────────────────

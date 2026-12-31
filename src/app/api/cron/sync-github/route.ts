@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     // ── 1. Fetch oldest synced (or never synced) active repo mappings ────────
     const { data: rows, error: fetchError } = await client
       .from('github_repos')
-      .select('id, entity_type, entity_slug, repo_full_name, consecutive_failures')
+      .select('id, entity_type, entity_slug, repo_full_name, repo_url, consecutive_failures')
       .neq('sync_status', 'unavailable')
       .order('last_synced_at', { ascending: true, nullsFirst: true })
       .limit(limit);
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
     const targetRows = (rows ?? []) as Pick<
       GitHubRepoMetrics,
-      'id' | 'entity_type' | 'entity_slug' | 'repo_full_name' | 'consecutive_failures'
+      'id' | 'entity_type' | 'entity_slug' | 'repo_full_name' | 'repo_url' | 'consecutive_failures'
     >[];
 
     if (targetRows.length === 0) {
@@ -84,15 +84,20 @@ export async function GET(request: NextRequest) {
     let unavailableCount = 0;
     const pathsToRevalidate = new Set<string>(['/tools']);
 
-    // ── 3. Persist updates to Supabase ───────────────────────────────────────
+    // ── 3. Persist updates to Supabase in a single batched upsert ────────────
+    const upsertRows: Record<string, unknown>[] = [];
+
     for (const row of targetRows) {
       const res = byRepo.get(row.repo_full_name.toLowerCase());
       if (!res) continue; // skipped due to rate limit guard
 
       if (res.found) {
-        const updatePayload: Record<string, unknown> = {
+        upsertRows.push({
+          id: row.id,
+          entity_type: row.entity_type,
+          entity_slug: row.entity_slug,
           repo_full_name: res.canonicalFullName ?? row.repo_full_name.toLowerCase(),
-          repo_url: res.repoUrl ?? `https://github.com/${row.repo_full_name}`,
+          repo_url: res.repoUrl ?? row.repo_url ?? `https://github.com/${row.repo_full_name}`,
           stars: res.stars ?? 0,
           forks: res.forks ?? 0,
           open_issues: res.openIssues ?? 0,
@@ -109,42 +114,41 @@ export async function GET(request: NextRequest) {
           consecutive_failures: 0,
           last_error: null,
           last_synced_at: nowIso,
-        };
-
-        const { error: updateErr } = await client
-          .from('github_repos')
-          .update(updatePayload)
-          .eq('id', row.id);
-
-        if (updateErr) {
-          console.error(`[cron/sync-github] Failed updating ${row.repo_full_name}:`, updateErr.message);
-          failedCount += 1;
-        } else {
-          updatedCount += 1;
-          if (row.entity_type === 'tool') {
-            pathsToRevalidate.add(`/tools/${row.entity_slug}`);
-          } else if (row.entity_type === 'provider') {
-            pathsToRevalidate.add(`/providers/${row.entity_slug}`);
-          }
+        });
+        updatedCount += 1;
+        if (row.entity_type === 'tool') {
+          pathsToRevalidate.add(`/tools/${row.entity_slug}`);
+        } else if (row.entity_type === 'provider') {
+          pathsToRevalidate.add(`/providers/${row.entity_slug}`);
         }
       } else {
         const failures = (row.consecutive_failures ?? 0) + 1;
         const isUnavailable = failures >= FAILURE_THRESHOLD;
 
-        const { error: updateErr } = await client
-          .from('github_repos')
-          .update({
-            sync_status: isUnavailable ? 'unavailable' : 'error',
-            consecutive_failures: failures,
-            last_error: (res.error || 'NOT_FOUND').slice(0, 250),
-            last_synced_at: nowIso,
-          })
-          .eq('id', row.id);
+        upsertRows.push({
+          id: row.id,
+          entity_type: row.entity_type,
+          entity_slug: row.entity_slug,
+          repo_full_name: row.repo_full_name,
+          repo_url: row.repo_url ?? `https://github.com/${row.repo_full_name}`,
+          sync_status: isUnavailable ? 'unavailable' : 'error',
+          consecutive_failures: failures,
+          last_error: (res.error || 'NOT_FOUND').slice(0, 250),
+          last_synced_at: nowIso,
+        });
 
-        if (!updateErr) {
-          if (isUnavailable) unavailableCount += 1;
-          else failedCount += 1;
-        }
+        if (isUnavailable) unavailableCount += 1;
+        else failedCount += 1;
+      }
+    }
+
+    if (upsertRows.length > 0) {
+      const { error: upsertErr } = await client
+        .from('github_repos')
+        .upsert(upsertRows, { onConflict: 'id' });
+      if (upsertErr) {
+        console.error('[cron/sync-github] Batched upsert failed:', upsertErr.message);
+        throw upsertErr;
       }
     }
 
