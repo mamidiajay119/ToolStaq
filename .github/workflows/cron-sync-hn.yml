@@ -2,8 +2,8 @@ name: Cron - Sync Hacker News Tool Discussions
 
 on:
   schedule:
-    # Twice daily at 06:00 & 18:00 UTC (40 tools/run = 80 tools/day, free Algolia HN API)
-    - cron: "0 6,18 * * *"
+    # Twice daily at 06:43 & 18:43 UTC (40 tools/run = 80 tools/day, free Algolia HN API)
+    - cron: "43 6,18 * * *"
   workflow_dispatch:
     inputs:
       limit:
