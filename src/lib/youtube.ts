@@ -133,6 +133,90 @@ const SPAM_OR_NICHE_CLICKBAIT = [
   'get rich',
 ];
 
+// Non-software / entertainment phrases that indicate a movie, game, TV show, or music video
+const NON_SOFTWARE_BLOCKLIST = [
+  'movie review',
+  'film review',
+  'official trailer',
+  'teaser trailer',
+  'movie clip',
+  'ending explained',
+  'box office',
+  'full movie',
+  'soundtrack',
+  'music video',
+  'official audio',
+  'lyrics',
+  'gameplay',
+  'playthrough',
+  "let's play",
+  'speedrun',
+  'boss fight',
+  'superpowers',
+  'spoiler',
+  'blu-ray',
+  'netflix',
+  'disney+',
+  'hbo max',
+  'prime video',
+  'anime',
+  'movie ',
+  ' film ',
+];
+
+// YouTube categoryIds that represent entertainment, movies, gaming, music, sports, etc.
+// Software/AI tutorials belong in 28 (Science & Tech), 27 (Education), 26 (Howto), 22 (People & Blogs), 25 (News).
+const BLOCKED_YT_CATEGORY_IDS = new Set([
+  '1',  // Film & Animation
+  '2',  // Autos & Vehicles
+  '10', // Music
+  '15', // Pets & Animals
+  '17', // Sports
+  '18', // Short Movies
+  '19', // Travel & Events
+  '20', // Gaming
+  '21', // Videoblogging
+  '23', // Comedy
+  '24', // Entertainment
+  '30', // Movies
+  '31', // Anime/Animation
+  '32', // Action/Adventure
+  '33', // Classics
+  '34', // Comedy
+  '35', // Documentary
+  '36', // Drama
+  '37', // Family
+  '38', // Foreign
+  '39', // Horror
+  '40', // Sci-Fi/Fantasy
+  '41', // Thriller
+  '42', // Shorts
+  '43', // Shows
+  '44', // Trailers
+]);
+
+const SOFTWARE_OR_AI_CONTEXT_REGEX =
+  /\b(ai|a\.i\.|artificial intelligence|llm|llms|gpt|chatgpt|claude|gemini|software|app|apps|webapp|platform|saas|tool|tools|workflow|workflows|dashboard|prompt|prompts|automation|workspace|plugin|extension|api|sdk|no-code|nocode|low-code|code editor|ide|generator|assistant|agent|agents|tutorial|walkthrough|how to use|features|pricing|demo|ui|ux|figma|notion|deck|decks|slides|presentation)\b/i;
+
+function extractDomainHost(urlStr?: string): string {
+  if (!urlStr) return '';
+  try {
+    return new URL(urlStr.startsWith('http') ? urlStr : `https://${urlStr}`).hostname
+      .replace(/^www\./i, '')
+      .toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function extractCategoryKeywords(category: string): string[] {
+  const stop = new Set(['ai', 'and', 'for', 'the', 'tool', 'tools', 'app', 'apps', 'platform']);
+  return category
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4 && !stop.has(w));
+}
+
 function scoreCandidate(params: {
   toolName: string;
   toolUrl?: string;
@@ -140,6 +224,9 @@ function scoreCandidate(params: {
   title: string;
   description: string;
   channelTitle: string;
+  categoryId?: string;
+  tags?: string[];
+  defaultLanguage?: string;
   publishedAt: string;
   durationSeconds: number;
   viewCount: number;
@@ -147,7 +234,9 @@ function scoreCandidate(params: {
 }): { score: number; isOfficial: boolean } {
   const nameLower = params.toolName.toLowerCase().trim();
   const titleLower = params.title.toLowerCase();
-  const descHead = params.description.slice(0, 350).toLowerCase();
+  const descHead = params.description.slice(0, 600).toLowerCase();
+  const tagsText = (params.tags ?? []).join(' ').toLowerCase();
+  const combinedText = `${titleLower} ${descHead} ${tagsText}`;
 
   // Hard filters: Shorts, livestreams, or obvious clickbait spam
   if (
@@ -162,6 +251,25 @@ function scoreCandidate(params: {
 
   const official = isOfficialChannel(params.channelTitle, params.toolName, params.toolUrl);
 
+  // Reject entertainment/movie/gaming/music YouTube categories (unless official tool channel)
+  if (!official && params.categoryId && BLOCKED_YT_CATEGORY_IDS.has(params.categoryId)) {
+    return { score: -1, isOfficial: false };
+  }
+
+  // Reject movie/game/TV/music review titles or descriptions (unless official channel)
+  if (!official && NON_SOFTWARE_BLOCKLIST.some((bad) => titleLower.includes(bad) || descHead.includes(bad))) {
+    return { score: -1, isOfficial: false };
+  }
+
+  // Reject ancient non-official videos (> 5 years old — prevents pre-AI movie/product collisions)
+  const publishedMs = new Date(params.publishedAt).getTime();
+  if (!official && !Number.isNaN(publishedMs)) {
+    const ageMonths = (Date.now() - publishedMs) / (1000 * 60 * 60 * 24 * 30);
+    if (ageMonths > 60) {
+      return { score: -1, isOfficial: false };
+    }
+  }
+
   // Tool name MUST appear in title (or description if it's the official channel)
   const inTitle = titleLower.includes(nameLower);
   const inDesc = descHead.includes(nameLower);
@@ -169,10 +277,46 @@ function scoreCandidate(params: {
     return { score: -1, isOfficial: official };
   }
 
+  // Positive tool-relevance verification: must either be official, link to the tool's domain,
+  // or clearly discuss AI/software/app/category topics in title, description, or tags.
+  const domainHost = extractDomainHost(params.toolUrl);
+  const linksToToolDomain =
+    domainHost.length >= 4 &&
+    !domainHost.endsWith('github.com') &&
+    params.description.toLowerCase().includes(domainHost);
+
+  const hasSoftwareContext = SOFTWARE_OR_AI_CONTEXT_REGEX.test(combinedText);
+  const categoryKeywords = extractCategoryKeywords(params.primaryCategory);
+  const hasCategoryContext = categoryKeywords.some((kw) => combinedText.includes(kw));
+
+  if (!official && !linksToToolDomain && !hasSoftwareContext && !hasCategoryContext) {
+    return { score: -1, isOfficial: false };
+  }
+
+  // For single-word tool names (e.g. "Chronicle", "Runway", "Jasper"), require strong
+  // AI/software/category confirmation (not just the word "review" in a movie review)
+  const isSingleWord = nameLower.split(/\s+/).length === 1;
+  if (isSingleWord && !official && !linksToToolDomain) {
+    const hasExplicitAiOrSoftware =
+      /\b(ai|a\.i\.|artificial intelligence|llm|gpt|software|saas|app|platform|tool|workflow|prompt|automation|workspace|no-code|generator|assistant)\b/i.test(
+        combinedText
+      );
+    if (!hasExplicitAiOrSoftware && !hasCategoryContext) {
+      return { score: -1, isOfficial: false };
+    }
+  }
+
   let score = 0;
 
-  // 1. Official channel priority boost
+  // 1. Official channel & direct domain-link priority boosts
   if (official) score += 35;
+  if (linksToToolDomain) score += 30;
+  if (hasCategoryContext) score += 12;
+
+  // Prefer English audio/metadata when language is explicitly provided
+  if (params.defaultLanguage && !params.defaultLanguage.toLowerCase().startsWith('en')) {
+    score -= 30;
+  }
 
   // 2. Title focus: exact tool name in title + starts with or focuses directly on the tool
   if (inTitle) score += 30;
@@ -216,7 +360,6 @@ function scoreCandidate(params: {
   }
 
   // 5. Balanced recency (prefer current UIs without overriding popularity)
-  const publishedMs = new Date(params.publishedAt).getTime();
   if (!Number.isNaN(publishedMs)) {
     const ageMonths = (Date.now() - publishedMs) / (1000 * 60 * 60 * 24 * 30);
     if (ageMonths <= 12) score += 12;
@@ -242,6 +385,10 @@ interface YTVideosResponse {
       title?: string;
       description?: string;
       channelTitle?: string;
+      categoryId?: string;
+      tags?: string[];
+      defaultAudioLanguage?: string;
+      defaultLanguage?: string;
       publishedAt?: string;
       thumbnails?: {
         maxres?: { url?: string };
@@ -265,10 +412,18 @@ export async function searchTopToolVideos(
   apiKey: string,
   maxVideos = MAX_VIDEOS_PER_TOOL
 ): Promise<YouTubeVideoCandidate[]> {
-  const needsAiDisambiguator = tool.tool_name.trim().length <= 6;
+  const cleanName = tool.tool_name.trim();
+  const alreadyHasAi = /\bai\b/i.test(cleanName);
+  const isSingleWord = cleanName.split(/\s+/).length === 1;
+  // Always include "AI" for single-word or short names (e.g. "Chronicle", "Runway", "Jasper")
+  // so YouTube doesn't return movies, games, or unrelated topics.
+  const needsAiDisambiguator = !alreadyHasAi && (isSingleWord || cleanName.length <= 10);
   const query = needsAiDisambiguator
-    ? `"${tool.tool_name}" AI tutorial OR walkthrough OR "how to use"`
-    : `"${tool.tool_name}" tutorial OR walkthrough OR "how to use" OR review`;
+    ? `"${cleanName}" AI tutorial OR walkthrough OR "how to use" OR review`
+    : `"${cleanName}" tutorial OR walkthrough OR "how to use" OR review`;
+
+  // Restrict to the last 5 years so pre-AI era movies/videos are never returned
+  const fiveYearsAgoIso = new Date(Date.now() - 5 * 365 * 24 * 60 * 60 * 1000).toISOString();
 
   const searchUrl = new URL(`${YT_API_BASE}/search`);
   searchUrl.searchParams.set('part', 'id');
@@ -276,6 +431,7 @@ export async function searchTopToolVideos(
   searchUrl.searchParams.set('q', query);
   searchUrl.searchParams.set('maxResults', '10');
   searchUrl.searchParams.set('order', 'relevance');
+  searchUrl.searchParams.set('publishedAfter', fiveYearsAgoIso);
   searchUrl.searchParams.set('videoEmbeddable', 'true');
   searchUrl.searchParams.set('videoSyndicated', 'true');
   searchUrl.searchParams.set('relevanceLanguage', 'en');
@@ -342,6 +498,9 @@ export async function searchTopToolVideos(
       title,
       description,
       channelTitle,
+      categoryId: item.snippet?.categoryId,
+      tags: item.snippet?.tags,
+      defaultLanguage: item.snippet?.defaultAudioLanguage || item.snippet?.defaultLanguage,
       publishedAt,
       durationSeconds,
       viewCount,

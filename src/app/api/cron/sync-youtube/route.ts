@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: 'YOUTUBE_API_KEY not configured' }, { status: 500 });
   }
 
+  const singleSlug = request.nextUrl.searchParams.get('slug')?.trim() || null;
   const limitParam = Number(request.nextUrl.searchParams.get('limit') || DEFAULT_LIMIT);
   const limit = Number.isFinite(limitParam)
     ? Math.min(Math.max(1, Math.floor(limitParam)), MAX_LIMIT)
@@ -55,14 +56,27 @@ export async function GET(request: NextRequest) {
 
   try {
     const client = getServiceRoleClient();
+    const queue: ToolCandidate[] = [];
+    let metadataRefreshed = 0;
 
+    if (singleSlug) {
+      const { data: toolRow, error } = await client
+        .from('tools')
+        .select('slug, tool_name, url, primary_category, is_recommended, is_new')
+        .eq('slug', singleSlug)
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!toolRow) {
+        return Response.json({ error: `Tool not found: ${singleSlug}` }, { status: 404 });
+      }
+      queue.push(toolRow as ToolCandidate);
+    } else {
     // ── 0. Cheaply refresh existing cached video metadata older than 25 days ─
     // Uses videos.list (1 unit per 50 videos) to stay compliant with YouTube's 30-day rule.
     const refreshCutoffIso = new Date(
       Date.now() - REFRESH_AGE_DAYS * 24 * 60 * 60 * 1000
     ).toISOString();
-
-    let metadataRefreshed = 0;
     const { data: agingVideos } = await client
       .from('tool_videos')
       .select('tool_slug, tool_name, video_id, extra_videos')
@@ -191,7 +205,6 @@ export async function GET(request: NextRequest) {
     }
 
     // Priority 1: Tools never searched yet (recommended & new tools first)
-    const queue: ToolCandidate[] = [];
     offset = 0;
     while (queue.length < limit) {
       const { data: toolsChunk, error } = await client
@@ -247,6 +260,7 @@ export async function GET(request: NextRequest) {
           if (t) queue.push(t);
         }
       }
+    }
     }
 
     if (queue.length === 0) {
