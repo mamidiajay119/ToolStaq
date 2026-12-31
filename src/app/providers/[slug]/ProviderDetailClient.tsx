@@ -27,32 +27,40 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
   return (
     <>
       <style>{`
-        .provider-detail-hero {
-          background: var(--bg-card);
-          border: 1px solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 2.5rem 2.75rem;
-          margin-bottom: 2.5rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-          position: relative;
-          overflow: hidden;
+        .provider-breadcrumb {
+          font-size: 0.8rem;
+          color: var(--text-muted);
+          margin-bottom: 2rem;
+          display: flex;
+          gap: 6px;
+          align-items: center;
+          flex-wrap: wrap;
         }
-        [data-theme='dark'] .provider-detail-hero {
-          box-shadow: var(--shadow-card);
+        .provider-breadcrumb a {
+          color: var(--text-secondary);
+          text-decoration: none;
+          transition: color 150ms ease;
+        }
+        .provider-breadcrumb a:hover {
+          color: var(--accent-primary);
         }
 
-        .provider-hero-top-badge {
-          position: absolute;
-          top: 2.25rem;
-          right: 2.5rem;
-          z-index: 5;
+        .provider-detail-hero {
+          position: relative;
+          padding: 0.25rem 0 2.25rem;
+          border-bottom: 1px solid var(--border-subtle);
+          margin-bottom: 3rem;
+        }
+        .provider-hero-header-row {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 10px;
+          flex-wrap: wrap;
+          margin-bottom: 8px;
         }
         @media (max-width: 640px) {
-          .provider-detail-hero { padding: 2rem 1.5rem; }
-          .provider-hero-top-badge {
-            position: static;
-            margin-bottom: 0.75rem;
-          }
+          .provider-detail-hero { padding: 0.25rem 0 1.75rem; margin-bottom: 2.25rem; }
         }
 
         .tool-category-pill {
@@ -79,7 +87,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
         }
 
         .model-spec-card {
-          background: var(--bg-secondary);
+          background: var(--bg-card);
           border: 1px solid var(--border-subtle);
           border-radius: 16px;
           padding: 1.25rem;
@@ -91,7 +99,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
         .model-spec-card:hover {
           border-color: var(--accent-primary);
           transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+          box-shadow: var(--shadow-hover);
         }
 
         .tools-grid {
@@ -112,48 +120,46 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
         }
       `}</style>
 
-      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '3.5rem' }}>
+      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '4rem' }}>
         {/* Breadcrumb */}
-        <nav style={{ marginBottom: '1.25rem', fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-          <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Home</Link>
-          <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>
-          <Link href="/providers" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Providers</Link>
-          <span style={{ margin: '0 8px', opacity: 0.5 }}>/</span>
+        <nav className="provider-breadcrumb">
+          <Link href="/">Home</Link>
+          <span>/</span>
+          <Link href="/providers">Providers</Link>
+          <span>/</span>
           <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{provider.name}</span>
         </nav>
 
-        {/* Hero Card */}
+        {/* Canvas-First Hero */}
         <div className="provider-detail-hero">
-          {/* Top Right Status Badge */}
-          <div className="provider-hero-top-badge">
-            <span className="monochrome-pill-badge">
-              <span>{provider.provider_type.replace('-', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}</span>
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.5rem', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.25rem', flexWrap: 'wrap' }}>
             {/* Logo */}
             <img
               src={provider.logo_url}
               alt={provider.name}
-              width={76}
-              height={76}
+              width={68}
+              height={68}
               style={{ borderRadius: '16px', objectFit: 'cover', border: '1px solid var(--border-subtle)', flexShrink: 0 }}
             />
 
-            <div style={{ flex: 1, minWidth: '280px' }}>
-              {/* Title */}
-              <h1 style={{ fontSize: '1.75rem', fontWeight: 500, letterSpacing: '-0.035em', margin: '0 0 6px 0', color: 'var(--text-primary)' }}>
-                {provider.name}
-              </h1>
+            <div style={{ flex: 1, minWidth: 'min(100%, 260px)' }}>
+              {/* Title + Provider Type Badge */}
+              <div className="provider-hero-header-row">
+                <h1 style={{ fontSize: '1.9rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)', lineHeight: 1.15 }}>
+                  {provider.name}
+                </h1>
+                <span className="monochrome-pill-badge">
+                  <span>{provider.provider_type.replace('-', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}</span>
+                </span>
+              </div>
 
               {/* Subtitle / Description directly below title */}
-              <p style={{ fontSize: '0.95rem', fontWeight: 400, color: 'var(--text-secondary)', margin: '0 0 1.15rem 0', lineHeight: 1.55, maxWidth: '850px' }}>
+              <p style={{ fontSize: '0.95rem', fontWeight: 400, color: 'var(--text-secondary)', margin: '0 0 1.15rem 0', lineHeight: 1.6, maxWidth: '820px' }}>
                 {provider.description}
               </p>
 
               {/* HQ location & optional GitHub repo health pills */}
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '1.35rem' }}>
                 <span className="tool-category-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                   <MapPin size={12} /> {provider.headquarters}
                 </span>
@@ -246,11 +252,14 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
         </div>
 
         {/* Section 1: Live Models Auto-Synced from OpenRouter */}
-        <div style={{ marginBottom: '3.5rem' }}>
-          <div style={{ marginBottom: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
-            <h2 style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
-              Active Model Families ({liveModels.length})
+        <section style={{ marginBottom: '3.5rem' }}>
+          <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.025em' }}>
+              Active Model Families
             </h2>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+              {liveModels.length}
+            </span>
           </div>
 
           {liveModels.length === 0 ? (
@@ -335,14 +344,18 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
               )}
             </>
           )}
-        </div>
+        </section>
 
         {/* Section 2: Ecosystem Tools */}
-        <div style={{ marginTop: '3.5rem', marginBottom: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
-          <h2 style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
-            Tools Powered by or Integrated with {provider.name} ({tools.length})
-          </h2>
-        </div>
+        <section style={{ marginTop: '3.5rem' }}>
+          <div style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.025em' }}>
+              Tools Powered by or Integrated with {provider.name}
+            </h2>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
+              {tools.length}
+            </span>
+          </div>
 
         {tools.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '3.5rem 2rem', background: 'var(--bg-secondary)', borderRadius: '16px', border: '1px solid var(--border-subtle)', marginBottom: '3.5rem' }}>
@@ -373,6 +386,7 @@ export default function ProviderDetailClient({ provider, liveModels, tools, gith
             )}
           </>
         )}
+        </section>
       </div>
     </>
   );

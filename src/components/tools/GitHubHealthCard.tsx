@@ -37,23 +37,16 @@ export default function GitHubHealthCard({ metrics }: GitHubHealthCardProps) {
   const activity = getActivityMeta(metrics.activity_status);
 
   return (
-    <div
-      className="glass-card"
-      style={{
-        padding: '1.5rem',
-        borderRadius: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1rem',
-      }}
-    >
-      {/* Header: Title + Activity Health Pill */}
+    <div>
+      {/* Outside Section Header: Title + Activity Health Pill */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '8px',
+          marginBottom: '0.75rem',
+          padding: '0 2px',
         }}
       >
         <div
@@ -76,7 +69,7 @@ export default function GitHubHealthCard({ metrics }: GitHubHealthCardProps) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            padding: '3px 10px',
+            padding: '2px 9px',
             borderRadius: '999px',
             fontSize: '0.72rem',
             fontWeight: 500,
@@ -97,6 +90,18 @@ export default function GitHubHealthCard({ metrics }: GitHubHealthCardProps) {
           {activity.label}
         </span>
       </div>
+
+      {/* Card Body */}
+      <div
+        className="glass-card"
+        style={{
+          padding: '1.25rem 1.35rem',
+          borderRadius: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '1rem',
+        }}
+      >
 
       {/* 3-Column Core Stats: Stars / Forks / Open Issues */}
       <div
@@ -288,6 +293,7 @@ export default function GitHubHealthCard({ metrics }: GitHubHealthCardProps) {
         </span>
         <ExternalLink size={12} style={{ opacity: 0.75, flexShrink: 0 }} />
       </a>
+      </div>
     </div>
   );
 }

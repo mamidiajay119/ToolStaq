@@ -54,7 +54,7 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
     <section
       style={
         embedded
-          ? { padding: '1.75rem 2rem' }
+          ? undefined
           : {
               background: 'var(--bg-card)',
               border: 'var(--border-width, 1px) solid var(--border-subtle)',
@@ -63,11 +63,11 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
             }
       }
     >
-      {/* Header — aligned with the 680px player & 3-card container */}
+      {/* Header — aligned with the player & 3-card container */}
       <div
         style={{
           width: '100%',
-          maxWidth: '680px',
+          maxWidth: embedded ? '740px' : '680px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -78,10 +78,10 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
       >
         <p
           style={{
-            fontSize: '1.25rem',
-            fontWeight: 400,
+            fontSize: '1.2rem',
+            fontWeight: 500,
             color: 'var(--text-primary)',
-            letterSpacing: '-0.03em',
+            letterSpacing: '-0.025em',
             margin: 0,
           }}
         >
@@ -113,7 +113,7 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
       </div>
 
       {/* 16:9 Featured Lite Click-to-Play Facade / Iframe (aligned with 3-card row width) */}
-      <div style={{ width: '100%', maxWidth: '680px', minWidth: 0 }}>
+      <div style={{ width: '100%', maxWidth: embedded ? '740px' : '680px', minWidth: 0 }}>
         <div
           style={{
             position: 'relative',
@@ -281,7 +281,7 @@ export default function ToolVideoCard({ video, toolName, embedded = false }: Too
             gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))',
             gap: '16px',
             width: '100%',
-            maxWidth: '680px',
+            maxWidth: embedded ? '740px' : '680px',
           }}
         >
           {items.map((item, idx) => {

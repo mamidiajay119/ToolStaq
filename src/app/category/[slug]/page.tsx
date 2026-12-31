@@ -107,29 +107,21 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         .hide-scroll::-webkit-scrollbar { display: none; }
         .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* ── Hero Card Banner Standard ── */
-        .single-category-hero-card {
+        /* ── Canvas-First Hero (aligned with /tools/[slug] & /providers/[slug]) ── */
+        .single-category-hero-canvas {
           position: relative;
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 2.75rem 3rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-          overflow: hidden;
-          transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
-        }
-        [data-theme='dark'] .single-category-hero-card {
-          box-shadow: var(--shadow-card);
+          padding: 0.25rem 0 2rem;
+          border-bottom: 1px solid var(--border-subtle);
         }
 
         @media (max-width: 640px) {
-          .single-category-hero-card { padding: 2rem 1.5rem; }
+          .single-category-hero-canvas { padding: 0.25rem 0 1.5rem; }
         }
 
         .single-category-breadcrumb {
           font-size: 0.8rem;
           color: var(--text-muted);
-          margin-bottom: 1.25rem;
+          margin-bottom: 2rem;
           display: flex;
           gap: 6px;
           align-items: center;
@@ -147,7 +139,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         .single-category-header-row {
           display: flex;
           align-items: center;
-          gap: 1rem;
+          gap: 0.9rem;
           margin-bottom: 0.75rem;
           flex-wrap: wrap;
         }
@@ -166,15 +158,15 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         }
 
         .single-category-hero-heading {
-          font-size: 1.35rem;
+          font-size: 1.5rem;
           font-weight: 500;
-          line-height: 1.2;
-          letter-spacing: -0.025em;
+          line-height: 1.15;
+          letter-spacing: -0.035em;
           color: var(--text-primary);
           margin: 0;
         }
         @media (min-width: 640px) {
-          .single-category-hero-heading { font-size: 1.65rem; }
+          .single-category-hero-heading { font-size: 1.85rem; }
         }
 
         .single-category-count {
@@ -191,14 +183,17 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
         .single-category-desc {
           color: var(--text-secondary);
-          line-height: 1.7;
+          line-height: 1.75;
           font-size: 0.95rem;
-          margin-top: 1.25rem;
+          margin-top: 1rem;
           width: 100%;
           max-width: 100%;
         }
         .single-category-desc p {
           margin: 0 0 0.75rem 0;
+        }
+        .single-category-desc p:last-child {
+          margin-bottom: 0;
         }
         .category-pills-row {
           display: flex;
@@ -275,10 +270,10 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         }
       `}</style>
 
-      {/* Hero Card Banner */}
-      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '1.5rem' }}>
-        {/* Breadcrumbs outside banner */}
-        <nav className="single-category-breadcrumb" style={{ marginBottom: '1.25rem' }}>
+      {/* Canvas-First Hero */}
+      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '1rem' }}>
+        {/* Breadcrumbs */}
+        <nav className="single-category-breadcrumb">
           <Link href="/">Home</Link>
           <span>/</span>
           <Link href="/categories">Categories</Link>
@@ -286,14 +281,14 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{cat}</span>
         </nav>
 
-        <div className="single-category-hero-card">
+        <div className="single-category-hero-canvas">
           {/* Header Row */}
           <div className="single-category-header-row">
             <div className="single-category-icon-box">
               <CategoryIcon category={cat} size={24} />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <h1 className="single-category-hero-heading">{cat}</h1>
               <span className="single-category-count">{tools.length} tools</span>
             </div>
@@ -312,7 +307,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         </div>
       </div>
 
-      <div className="container-xl" style={{ paddingTop: '0.5rem', paddingBottom: '1.5rem' }}>
+      <div className="container-xl" style={{ paddingTop: '0.75rem', paddingBottom: '3.5rem' }}>
         
         {/* Horizontal Category Chips matching Tools and AI News pages */}
         <div className="category-pills-row">

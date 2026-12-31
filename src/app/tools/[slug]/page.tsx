@@ -150,7 +150,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         .tool-breadcrumb {
           font-size: 0.8rem;
           color: var(--text-muted);
-          margin-bottom: 1.25rem;
+          margin-bottom: 2rem;
           display: flex;
           gap: 6px;
           align-items: center;
@@ -180,10 +180,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{tool.tool_name}</span>
         </nav>
 
-        <div className="tool-page-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '2.5rem', alignItems: 'start' }}>
-          {/* ── Main Content ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', minWidth: 0 }}>
-            {/* Hero — animated client component */}
+        <div className="tool-page-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 320px', gap: '3rem', alignItems: 'start' }}>
+          {/* ── Main Content (Editorial Canvas) ── */}
+          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            {/* Hero — canvas-first animated client component */}
             <ToolHero
               toolName={tool.tool_name}
               toolSlug={tool.slug}
@@ -198,90 +198,67 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               baseUpvotes={baseUpvotes}
             />
 
-            {/* ── Unified Overview Card ── */}
-            <div style={{
-              background: 'var(--bg-card)',
-              border: 'var(--border-width, 1px) solid var(--border-subtle)',
-              borderRadius: '16px',
-              overflow: 'hidden',
-            }}>
-
-              {/* About */}
-              <div style={{ padding: '1.75rem 2rem' }}>
-                <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '0.75rem' }}>
+            {/* ── Body Sections (clean whitespace rhythm, no repeating dividers) ── */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3.25rem', paddingTop: '2.5rem' }}>
+              {/* Overview + Focus Area */}
+              <section>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '0.65rem', marginTop: 0 }}>
                   Overview
-                </p>
-                <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.8, margin: 0 }}>
+                </h2>
+                <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.75, margin: 0 }}>
                   {getToolDescription(tool)}
                 </p>
-              </div>
 
-              {/* Focus Area */}
-              {tool.focus_area && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <div style={{ padding: '1.75rem 2rem' }}>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-                      Focus Area
-                    </p>
-                    <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                      {tool.focus_area}
-                    </p>
-                  </div>
-                </>
-              )}
+                {tool.focus_area && (
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: 1.6, marginTop: '0.85rem', marginBottom: 0 }}>
+                    <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>Focus Area:</span>{' '}
+                    {tool.focus_area}
+                  </p>
+                )}
+              </section>
 
               {/* Website Preview — automated Browserless landing page screenshot */}
               {toolScreenshot && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <ToolPreviewCard
-                    screenshot={toolScreenshot}
-                    toolName={tool.tool_name}
-                    toolSlug={tool.slug}
-                    toolUrl={tool.url}
-                    embedded
-                  />
-                </>
+                <ToolPreviewCard
+                  screenshot={toolScreenshot}
+                  toolName={tool.tool_name}
+                  toolSlug={tool.slug}
+                  toolUrl={tool.url}
+                  embedded
+                />
               )}
 
-              {/* Tutorials & Walkthroughs — right after Overview/Focus Area for immediate visual evaluation */}
+              {/* Tutorials & Walkthroughs — right after Preview for immediate visual evaluation */}
               {toolVideo && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <ToolVideoCard video={toolVideo} toolName={tool.tool_name} embedded />
-                </>
+                <ToolVideoCard video={toolVideo} toolName={tool.tool_name} embedded />
               )}
 
               {/* Core Features */}
               {(tool.core_features_rich || tool.core_features.length > 0) && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <div style={{ padding: '1.75rem 2rem' }}>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-                      Core Features & Capabilities
-                    </p>
-                    {tool.core_features_rich ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                        {tool.core_features_rich.split('\n').filter(Boolean).map((f, i) => (
-                           <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                             <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
-                             <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
-                           </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {tool.core_features.map((f, i) => (
-                          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                            <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
-                            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </>
+                <section>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '1rem', marginTop: 0 }}>
+                    Core Features &amp; Capabilities
+                  </h2>
+                  {tool.core_features_rich ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {tool.core_features_rich.split('\n').filter(Boolean).map((f, i) => (
+                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                          <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
+                          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {tool.core_features.map((f, i) => (
+                        <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                          <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
+                          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
               )}
 
               {/* Best For — merged use cases + personas */}
@@ -290,97 +267,118 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 const cleanBestFor = tool.best_for.filter((b) => !GENERIC.has(b));
                 const hasContent = cleanBestFor.length > 0 || tool.target_user_persona.length > 0;
                 return hasContent && (
-                  <>
-                    <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                    <div style={{ padding: '1.75rem 2rem' }}>
-                      <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-                        Best For
-                      </p>
-                      {cleanBestFor.length > 0 && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: tool.target_user_persona.length > 0 ? '1rem' : 0 }}>
-                          {cleanBestFor.map((b, i) => (
-                            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                              <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
-                              <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{b}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {tool.target_user_persona.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                          {tool.target_user_persona.map((p) => (
-                            <span key={p} className="monochrome-pill-badge-sm">{p}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </>
+                  <section>
+                    <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '1rem', marginTop: 0 }}>
+                      Best For
+                    </h2>
+                    {cleanBestFor.length > 0 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: tool.target_user_persona.length > 0 ? '1rem' : 0 }}>
+                        {cleanBestFor.map((b, i) => (
+                          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                            <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
+                            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{b}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {tool.target_user_persona.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                        {tool.target_user_persona.map((p) => (
+                          <span key={p} className="monochrome-pill-badge-sm">{p}</span>
+                        ))}
+                      </div>
+                    )}
+                  </section>
                 );
               })()}
 
-
               {/* Integrations */}
               {tool.integrations.length > 0 && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <div style={{ padding: '1.75rem 2rem' }}>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-                      Integrations
-                    </p>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      {tool.integrations.map((int) => (
-                        <span key={int} className="monochrome-pill-badge-sm">{int}</span>
-                      ))}
-                    </div>
+                <section>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '1rem', marginTop: 0 }}>
+                    Integrations
+                  </h2>
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {tool.integrations.map((int) => (
+                      <span key={int} className="monochrome-pill-badge-sm">{int}</span>
+                    ))}
                   </div>
-                </>
+                </section>
               )}
 
               {/* Technical Architecture */}
               {tool.technical_architecture && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <div style={{ padding: '1.75rem 2rem' }}>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-                      Architecture & Security
-                    </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {tool.technical_architecture.split('\n').filter(Boolean).map((f, i) => (
-                         <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                           <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
-                           <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
-                         </div>
-                      ))}
-                    </div>
+                <section>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '1rem', marginTop: 0 }}>
+                    Architecture &amp; Security
+                  </h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {tool.technical_architecture.split('\n').filter(Boolean).map((f, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                        <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
+                        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
+                      </div>
+                    ))}
                   </div>
-                </>
+                </section>
               )}
 
               {/* Pricing Details */}
               {tool.pricing_details && (
-                <>
-                  <div style={{ height: '1px', background: 'var(--border-subtle)' }} />
-                  <div style={{ padding: '1.75rem 2rem' }}>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: '1rem' }}>
-                      Pricing Details
-                    </p>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {tool.pricing_details.split('\n').filter(Boolean).map((f, i) => (
-                         <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                           <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
-                           <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
-                         </div>
-                      ))}
-                    </div>
+                <section>
+                  <h2 style={{ fontSize: '1.2rem', fontWeight: 500, color: 'var(--text-primary)', letterSpacing: '-0.025em', marginBottom: '1rem', marginTop: 0 }}>
+                    Pricing Details
+                  </h2>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {tool.pricing_details.split('\n').filter(Boolean).map((f, i) => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                        <ChevronRight size={14} strokeWidth={2.5} style={{ color: 'var(--text-primary)', flexShrink: 0, marginTop: '4px' }} />
+                        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.replace(/^[•-]\s*/, '')}</span>
+                      </div>
+                    ))}
                   </div>
-                </>
+                </section>
               )}
-
             </div>
           </div>
 
           {/* ── Sidebar ── */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', position: 'sticky', top: '80px', minWidth: 0 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem', position: 'sticky', top: '80px', minWidth: 0 }}>
+            {/* Quick Info + Inline Compare CTA */}
+            <div>
+              <h3 style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.75rem', paddingLeft: '2px', marginTop: 0 }}>
+                Quick Info
+              </h3>
+              <div className="glass-card" style={{ padding: '1.25rem 1.35rem', borderRadius: '16px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {[
+                    { label: 'Pricing', value: pricingLabel },
+                    { label: 'Complexity', value: tool.complexity_level },
+                    { label: 'Deployment', value: tool.deployment },
+                    { label: 'Time to Value', value: tool.time_to_value },
+                    { label: 'API Available', value: tool.has_api ? 'Yes' : 'No' },
+                    { label: 'Free Trial', value: tool.free_trial ? 'Yes' : 'No' },
+                    { label: 'Open Source', value: tool.open_source ? 'Yes' : 'No' },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '6px' }}>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 400, color: 'var(--text-secondary)' }}>{label}</span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 400, color: 'var(--text-primary)', textAlign: 'right' }}>{value}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '0.85rem 0 0.95rem' }} />
+
+                <Link
+                  href={`/compare?tool=${tool.slug}`}
+                  className="btn-secondary"
+                  style={{ padding: '9px 14px', fontSize: '0.84rem', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%', textDecoration: 'none' }}
+                >
+                  Compare {tool.tool_name} <ChevronRight size={14} strokeWidth={2.5} style={{ opacity: 0.85 }} />
+                </Link>
+              </div>
+            </div>
+
             {/* Open-Source Health (only rendered when a verified GitHub repo is synced) */}
             {githubMetrics && <GitHubHealthCard metrics={githubMetrics} />}
 
@@ -392,50 +390,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             {/* Product Hunt Launch Badge (only rendered when matched to a PH launch) */}
             {phLaunch && <ProductHuntLaunchCard launch={phLaunch} toolName={tool.tool_name} />}
 
-            {/* Quick Info */}
-            <div className="glass-card" style={{ padding: '1.5rem', borderRadius: '16px' }}>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '1.25rem' }}>
-                Quick Info
-              </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {[
-                  { label: 'Pricing', value: pricingLabel },
-                  { label: 'Complexity', value: tool.complexity_level },
-                  { label: 'Deployment', value: tool.deployment },
-                  { label: 'Time to Value', value: tool.time_to_value },
-                  { label: 'API Available', value: tool.has_api ? 'Yes' : 'No' },
-                  { label: 'Free Trial', value: tool.free_trial ? 'Yes' : 'No' },
-                  { label: 'Open Source', value: tool.open_source ? 'Yes' : 'No' },
-                ].map(({ label, value }) => (
-                  <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '8px' }}>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 300, color: 'var(--text-secondary)' }}>{label}</span>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 300, color: 'var(--text-primary)', textAlign: 'right' }}>{value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Compare Card */}
-            <div className="glass-card" style={{ padding: '1.5rem', borderRadius: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-                Compare {tool.tool_name}
-              </h3>
-              <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
-                Compare features, pricing, and specs side-by-side with top alternatives.
-              </p>
-              <Link
-                href={`/compare?tool=${tool.slug}`}
-                className="btn-secondary"
-                style={{ padding: '9px 16px', fontSize: '0.85rem', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', width: '100%', marginTop: '4px', textDecoration: 'none' }}
-              >
-                Compare Tools <ChevronRight size={15} strokeWidth={2.5} style={{ opacity: 0.85 }} />
-              </Link>
-            </div>
-
             {/* Alternatives */}
             {alternativeTools.length > 0 && (
               <div>
-                <h3 style={{ fontSize: '0.9rem', fontWeight: 400, color: 'var(--text-primary)', marginBottom: '1rem', paddingLeft: '4px' }}>
+                <h3 style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.75rem', paddingLeft: '2px', marginTop: 0 }}>
                   Alternatives to {tool.tool_name}
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

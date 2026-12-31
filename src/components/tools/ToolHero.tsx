@@ -32,37 +32,34 @@ export default function ToolHero({
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [toolSlug]);
 
+  const showSubtitle =
+    Boolean(toolTitle) &&
+    toolTitle!.trim().toLowerCase() !== toolName.trim().toLowerCase();
+
   return (
     <>
       <style>{`
-        .tool-hero-card {
+        .tool-hero-canvas {
           position: relative;
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 2.5rem 2.75rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-          overflow: visible;
-          transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+          padding: 0.25rem 0 2rem;
+          border-bottom: 1px solid var(--border-subtle);
         }
-        [data-theme='dark'] .tool-hero-card {
-          box-shadow: var(--shadow-card);
+        .tool-hero-header-row {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 10px;
+          flex-wrap: wrap;
+          margin-bottom: 6px;
         }
-        .tool-hero-top-badges {
-          position: absolute;
-          top: 2rem;
-          right: 2.25rem;
+        .tool-hero-badges {
           display: flex;
           gap: 6px;
           align-items: center;
-          z-index: 5;
+          flex-wrap: wrap;
         }
         @media (max-width: 640px) {
-          .tool-hero-card { padding: 2rem 1.5rem; }
-          .tool-hero-top-badges {
-            position: static;
-            margin-bottom: 0.75rem;
-          }
+          .tool-hero-canvas { padding: 0.25rem 0 1.5rem; }
         }
 
         .tool-category-pill {
@@ -84,70 +81,69 @@ export default function ToolHero({
       `}</style>
 
       <motion.div
-        className="tool-hero-card"
-        initial={{ opacity: 0, y: 24 }}
+        className="tool-hero-canvas"
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease }}
+        transition={{ duration: 0.45, ease }}
       >
-        {/* Top-Right Status Badges */}
-        {(isRecommended || isNew || openSource) && (
-          <div className="tool-hero-top-badges">
-            {isRecommended && (
-              <span className="monochrome-pill-badge">
-                <span>Recommended</span>
-              </span>
-            )}
-            {isNew && (
-              <span className="badge-new">
-                <span>New</span>
-              </span>
-            )}
-            {openSource && (
-              <span className="monochrome-pill-badge">
-                <span>Open Source</span>
-              </span>
-            )}
-          </div>
-        )}
-
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1.25rem', flexWrap: 'wrap' }}>
 
           {/* Logo */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
+            initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.4, ease, delay: 0.08 }}
+            transition={{ duration: 0.35, ease, delay: 0.05 }}
           >
             <ToolLogo
               url={toolUrl}
               icon={toolIcon ?? '🤖'}
               favicon_url={toolFaviconUrl ?? undefined}
-              size={76}
+              size={68}
               borderRadius={16}
             />
           </motion.div>
 
           <div style={{ flex: 1, minWidth: 'min(100%, 220px)' }}>
 
-            {/* Name row */}
+            {/* Name + Status Badges row */}
             <motion.div
-              style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}
-              initial={{ opacity: 0, x: -12 }}
+              className="tool-hero-header-row"
+              initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, ease, delay: 0.1 }}
+              transition={{ duration: 0.35, ease, delay: 0.08 }}
             >
-              <h1 style={{ fontSize: '1.75rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)' }}>
+              <h1 style={{ fontSize: '1.9rem', fontWeight: 500, letterSpacing: '-0.035em', margin: 0, color: 'var(--text-primary)', lineHeight: 1.15 }}>
                 {toolName}
               </h1>
+
+              {(isRecommended || isNew || openSource) && (
+                <div className="tool-hero-badges">
+                  {isRecommended && (
+                    <span className="monochrome-pill-badge">
+                      <span>Recommended</span>
+                    </span>
+                  )}
+                  {isNew && (
+                    <span className="badge-new">
+                      <span>New</span>
+                    </span>
+                  )}
+                  {openSource && (
+                    <span className="monochrome-pill-badge">
+                      <span>Open Source</span>
+                    </span>
+                  )}
+                </div>
+              )}
             </motion.div>
 
-            {/* Subtitle */}
-            {toolTitle && (
+            {/* Subtitle (only when distinct from toolName) */}
+            {showSubtitle && (
               <motion.h2
-                style={{ fontSize: '0.95rem', fontWeight: 400, color: 'var(--text-secondary)', marginBottom: '1.15rem', marginTop: 0, lineHeight: 1.5 }}
+                style={{ fontSize: '0.95rem', fontWeight: 400, color: 'var(--text-secondary)', marginBottom: '0.95rem', marginTop: 0, lineHeight: 1.5 }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.35, delay: 0.16 }}
+                transition={{ duration: 0.35, delay: 0.14 }}
               >
                 {toolTitle}
               </motion.h2>
@@ -155,7 +151,7 @@ export default function ToolHero({
 
             {/* Category badges */}
             <motion.div
-              style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '1.5rem' }}
+              style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: showSubtitle ? 0 : '0.6rem', marginBottom: '1.25rem' }}
               initial="hidden"
               animate="show"
               variants={{

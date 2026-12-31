@@ -11,86 +11,68 @@ export default function PrivacyPage() {
   return (
     <>
       <style>{`
-        /* ── Hero Card Banner Standard ── */
-        .privacy-hero-card {
-          position: relative;
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 2.75rem 3rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-          overflow: hidden;
-          transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+        /* ── Canvas-First Hero ── */
+        .privacy-hero-canvas {
+          padding: 1rem 0 2rem;
+          border-bottom: 1px solid var(--border-subtle);
         }
-        [data-theme='dark'] .privacy-hero-card {
-          box-shadow: var(--shadow-card);
+        @media (max-width: 640px) {
+          .privacy-hero-canvas { padding: 0.75rem 0 1.5rem; }
         }
 
-        @media (max-width: 640px) {
-          .privacy-hero-card { padding: 2.25rem 1.5rem; }
+        .privacy-hero-title-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 0.75rem;
         }
 
         .privacy-monochrome-icon {
-          width: 76px;
-          height: 76px;
-          border-radius: 22px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #3f3f46;
+          color: var(--text-primary);
           flex-shrink: 0;
-        }
-        [data-theme='dark'] .privacy-monochrome-icon {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-          color: #ededed;
         }
 
         .privacy-hero-heading {
-          font-size: 2.2rem;
-          font-weight: 500;
-          line-height: 1.15;
-          letter-spacing: -0.035em;
+          font-size: 1.75rem;
+          font-weight: 400;
+          line-height: 1.2;
+          letter-spacing: -0.03em;
           color: var(--text-primary);
-          margin: 0 0 0.75rem 0;
+          margin: 0;
         }
         @media (min-width: 640px) {
-          .privacy-hero-heading { font-size: 2.65rem; }
+          .privacy-hero-heading { font-size: 2rem; }
         }
 
         .privacy-hero-sub {
           font-size: 0.95rem;
-          line-height: 1.6;
+          line-height: 1.65;
           color: var(--text-secondary);
           margin: 0;
-          max-width: 620px;
         }
 
         /* ── Content Area ── */
         .policy-container {
           width: 100%;
-          padding: 2.5rem 3rem 5rem 3rem;
+          padding: 2.25rem 0 5rem 0;
           color: var(--text-primary);
           line-height: 1.8;
           font-size: 0.95rem;
         }
-        @media (max-width: 640px) {
-          .policy-container {
-            padding: 2.5rem 1.5rem 5rem 1.5rem;
-          }
-        }
         .policy-container h2 {
-          font-size: 1.35rem;
-          font-weight: 600;
+          font-size: 1.2rem;
+          font-weight: 400;
           margin-top: 2.5rem;
-          margin-bottom: 1rem;
-          letter-spacing: -0.01em;
-          border-bottom: var(--border-width, 1px) solid var(--border-subtle);
-          padding-bottom: 8px;
+          margin-bottom: 0.75rem;
+          letter-spacing: -0.02em;
         }
         .policy-container p {
           margin-bottom: 1.25rem;
@@ -116,25 +98,21 @@ export default function PrivacyPage() {
         }
       `}</style>
 
-      {/* Hero Card Banner */}
+      {/* Canvas-First Hero */}
       <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '1rem' }}>
-        <div className="privacy-hero-card">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: '280px' }}>
-              <h1 className="privacy-hero-heading">
-                Privacy Policy
-              </h1>
-
-              <p className="privacy-hero-sub">
-                Your privacy is fundamental to us. Learn how <span className="brand-text">toolstaq</span> protects, manages, and respects your personal data.
-              </p>
-            </div>
-
-            {/* Right-aligned Monochrome Icon Badge */}
+        <div className="privacy-hero-canvas">
+          <div className="privacy-hero-title-row">
             <div className="privacy-monochrome-icon">
-              <ShieldCheck size={36} />
+              <ShieldCheck size={20} />
             </div>
+            <h1 className="privacy-hero-heading">
+              Privacy Policy
+            </h1>
           </div>
+
+          <p className="privacy-hero-sub">
+            Your privacy is fundamental to us. Learn how <span className="brand-text">toolstaq</span> protects, manages, and respects your personal data.
+          </p>
         </div>
 
         <div className="policy-container">

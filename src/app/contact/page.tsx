@@ -48,63 +48,52 @@ export default function ContactPage() {
   return (
     <>
       <style>{`
-        /* ── Hero Card Banner Standard ── */
-        .contact-hero-card {
-          position: relative;
-          background: var(--bg-card);
-          border: var(--border-width, 1px) solid var(--border-subtle);
-          border-radius: 24px;
-          padding: 2.75rem 3rem;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-          overflow: hidden;
-          transition: background var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
+        /* ── Canvas-First Hero ── */
+        .contact-hero-canvas {
+          padding: 1rem 0 2rem;
+          border-bottom: 1px solid var(--border-subtle);
         }
-        [data-theme='dark'] .contact-hero-card {
-          box-shadow: var(--shadow-card);
+        @media (max-width: 640px) {
+          .contact-hero-canvas { padding: 0.75rem 0 1.5rem; }
         }
 
-        @media (max-width: 640px) {
-          .contact-hero-card { padding: 2.25rem 1.5rem; }
+        .contact-hero-title-row {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 0.75rem;
         }
 
         .contact-monochrome-icon {
-          width: 76px;
-          height: 76px;
-          border-radius: 22px;
-          background: #ffffff;
-          border: 1px solid rgba(0, 0, 0, 0.09);
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #3f3f46;
+          color: var(--text-primary);
           flex-shrink: 0;
-        }
-        [data-theme='dark'] .contact-monochrome-icon {
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-          color: #ededed;
         }
 
         .contact-hero-heading {
-          font-size: 2.2rem;
-          font-weight: 500;
-          line-height: 1.15;
-          letter-spacing: -0.035em;
+          font-size: 1.75rem;
+          font-weight: 400;
+          line-height: 1.2;
+          letter-spacing: -0.03em;
           color: var(--text-primary);
-          margin: 0 0 0.75rem 0;
+          margin: 0;
         }
         @media (min-width: 640px) {
-          .contact-hero-heading { font-size: 2.65rem; }
+          .contact-hero-heading { font-size: 2rem; }
         }
 
         .contact-hero-sub {
           font-size: 0.95rem;
-          line-height: 1.6;
+          line-height: 1.65;
           color: var(--text-secondary);
           margin: 0;
-          max-width: 620px;
         }
 
         .contact-grid {
@@ -147,40 +136,29 @@ export default function ContactPage() {
         }
       `}</style>
 
-      {/* Hero Card Banner */}
-      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '1.5rem' }}>
-        <div className="contact-hero-card">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem', flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: '280px' }}>
-
-              <h1 className="contact-hero-heading">
-                Contact &amp; Support
-              </h1>
-
-              <p className="contact-hero-sub">
-                Have questions about listing your AI software, partnership inquiries, or directory feedback? We&apos;d love to connect.
-              </p>
-            </div>
-
-            {/* Right-aligned Monochrome Icon Badge */}
+      {/* Canvas-First Hero */}
+      <div className="container-xl" style={{ paddingTop: '1.25rem', paddingBottom: '2.25rem' }}>
+        <div className="contact-hero-canvas">
+          <div className="contact-hero-title-row">
             <div className="contact-monochrome-icon">
-              <Mail size={36} />
+              <Mail size={20} />
             </div>
+            <h1 className="contact-hero-heading">
+              Contact &amp; Support
+            </h1>
           </div>
+
+          <p className="contact-hero-sub">
+            Have questions about listing your AI software, partnership inquiries, or directory feedback? We&apos;d love to connect.
+          </p>
         </div>
       </div>
 
       <div className="container-xl" style={{ paddingBottom: '5rem' }}>
         <div className="contact-grid">
           
-          {/* Left Column: Form Card */}
-          <div style={{
-            background: 'var(--bg-card)',
-            border: 'var(--border-width, 1px) solid var(--border-subtle)',
-            borderRadius: '16px',
-            padding: '2.5rem 2rem',
-            boxShadow: 'var(--shadow-card)',
-          }}>
+          {/* Left Column: Form on Canvas */}
+          <div style={{ paddingTop: '0.25rem' }}>
             {status && status.type === 'success' ? (
               <div style={{
                 textAlign: 'center',
@@ -202,7 +180,7 @@ export default function ContactPage() {
                 }}>
                   <CheckCircle2 size={32} />
                 </div>
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 400, color: 'var(--text-primary)', margin: 0 }}>
                   Message Sent Successfully
                 </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0, maxWidth: '420px' }}>
@@ -217,12 +195,12 @@ export default function ContactPage() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem', maxWidth: '580px' }}>
+                <h2 style={{ fontSize: '1.2rem', fontWeight: 400, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
                   Send us a Message
                 </h2>
                 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1.25rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label htmlFor="contact-name" style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Your Name</label>
                     <input
@@ -274,7 +252,7 @@ export default function ContactPage() {
                     id="contact-message"
                     required
                     disabled={isLoading}
-                    rows={6}
+                    rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Describe your inquiry in detail..."
@@ -334,72 +312,75 @@ export default function ContactPage() {
             )}
           </div>
 
-          {/* Right Column: Info Cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            <div className="contact-info-card">
-              <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.01em', borderBottom: 'var(--border-width, 1px) solid var(--border-subtle)', paddingBottom: '10px' }}>
+          {/* Right Column: Sidebar with Outside Section Headers */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>
+            <div>
+              <h3 style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.75rem', paddingLeft: '2px', marginTop: 0 }}>
                 Contact Info
               </h3>
-              
-              {/* Direct Support Email */}
-              <div className="info-item">
-                <div className="info-icon">
-                  <Mail size={16} />
+              <div className="contact-info-card">
+                {/* Direct Support Email */}
+                <div className="info-item">
+                  <div className="info-icon">
+                    <Mail size={16} />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: '0.825rem', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>Direct Support Email</h4>
+                    <a href="mailto:contactus@toolstaq.com" style={{ fontSize: '0.825rem', color: 'var(--accent-primary)', fontWeight: 500, textDecoration: 'underline', lineHeight: 1.4 }}>
+                      contactus@toolstaq.com
+                    </a>
+                  </div>
                 </div>
-                <div>
-                  <h4 style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>Direct Support Email</h4>
-                  <a href="mailto:contactus@toolstaq.com" style={{ fontSize: '0.825rem', color: 'var(--accent-primary)', fontWeight: 600, textDecoration: 'underline', lineHeight: 1.4 }}>
-                    contactus@toolstaq.com
-                  </a>
-                </div>
-              </div>
 
-              {/* Response Time Item */}
-              <div className="info-item">
-                <div className="info-icon">
-                  <Clock size={16} />
-                </div>
-                <div>
-                  <h4 style={{ fontSize: '0.825rem', fontWeight: 600, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>Response Time</h4>
-                  <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.4 }}>
-                    We usually respond to all inquiries within 24-48 business hours.
-                  </p>
+                {/* Response Time Item */}
+                <div className="info-item">
+                  <div className="info-icon">
+                    <Clock size={16} />
+                  </div>
+                  <div>
+                    <h4 style={{ fontSize: '0.825rem', fontWeight: 500, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>Response Time</h4>
+                    <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.4 }}>
+                      We usually respond to all inquiries within 24-48 business hours.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* List Your Tool CTA Card */}
-            <div style={{
-              background: 'var(--bg-card)',
-              border: 'var(--border-width, 1px) solid var(--border-subtle)',
-              borderRadius: '16px',
-              padding: '1.5rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-              boxShadow: 'var(--shadow-card)',
-            }}>
-              <h3 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.01em' }}>
+            {/* List Your Tool CTA */}
+            <div>
+              <h3 style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '0.75rem', paddingLeft: '2px', marginTop: 0 }}>
                 List Your AI Tool
               </h3>
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
-                Are you an AI builder? Submit your tool to our hand-curated directory and put it in front of thousands of creators.
-              </p>
-              <Link
-                href="/submit"
-                className="btn-secondary"
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '10px',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  textAlign: 'center',
-                  justifyContent: 'center',
-                  marginTop: '4px',
-                }}
-              >
-                Expedite Submission
-              </Link>
+              <div style={{
+                background: 'var(--bg-card)',
+                border: 'var(--border-width, 1px) solid var(--border-subtle)',
+                borderRadius: '16px',
+                padding: '1.35rem 1.5rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                boxShadow: 'var(--shadow-card)',
+              }}>
+                <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', lineHeight: 1.55, margin: 0 }}>
+                  Are you an AI builder? Submit your tool to our hand-curated directory and put it in front of thousands of creators.
+                </p>
+                <Link
+                  href="/submit"
+                  className="btn-secondary"
+                  style={{
+                    padding: '8px 16px',
+                    borderRadius: '10px',
+                    fontSize: '0.82rem',
+                    fontWeight: 500,
+                    textAlign: 'center',
+                    justifyContent: 'center',
+                    marginTop: '2px',
+                  }}
+                >
+                  Expedite Submission
+                </Link>
+              </div>
             </div>
           </div>
 

@@ -44,34 +44,26 @@ export default function ToolHNDiscussionsCard({
   const hnSearchUrl = `https://hn.algolia.com/?q=${encodeURIComponent(toolName)}`;
 
   return (
-    <div
-      className="glass-card"
-      style={{
-        padding: '1.5rem',
-        borderRadius: '16px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '1rem',
-      }}
-    >
+    <div>
       <style>{`
         .hn-story-row {
           display: flex;
           flex-direction: column;
-          gap: 6px;
-          padding: 10px 12px;
-          border-radius: 10px;
-          background: var(--bg-secondary);
-          border: 1px solid var(--border-subtle);
+          gap: 5px;
+          padding: 10px 6px;
+          margin: 0 -6px;
+          border-radius: 8px;
           text-decoration: none;
-          transition: border-color 150ms ease, transform 150ms ease;
+          transition: background 150ms ease;
         }
         .hn-story-row:hover {
-          border-color: rgba(255, 102, 0, 0.45);
-          transform: translateY(-1px);
+          background: var(--bg-secondary);
+        }
+        .hn-story-row:hover .hn-story-title {
+          color: var(--text-primary);
         }
         .hn-story-title {
-          font-size: 0.82rem;
+          font-size: 0.83rem;
           font-weight: 500;
           color: var(--text-primary);
           line-height: 1.4;
@@ -80,15 +72,33 @@ export default function ToolHNDiscussionsCard({
           -webkit-box-orient: vertical;
           overflow: hidden;
         }
+        .hn-all-link {
+          display: inline-flex;
+          align-items: center;
+          justify-content: space-between;
+          width: 100%;
+          padding-top: 10px;
+          border-top: 1px solid var(--border-subtle);
+          font-size: 0.8rem;
+          font-weight: 500;
+          color: var(--text-secondary);
+          text-decoration: none;
+          transition: color 150ms ease;
+        }
+        .hn-all-link:hover {
+          color: var(--text-primary);
+        }
       `}</style>
 
-      {/* Header */}
+      {/* Outside Section Header */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '8px',
+          marginBottom: '0.75rem',
+          padding: '0 2px',
         }}
       >
         <div
@@ -107,16 +117,9 @@ export default function ToolHNDiscussionsCard({
 
         <span
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '3px 9px',
-            borderRadius: '999px',
-            fontSize: '0.72rem',
+            fontSize: '0.73rem',
             fontWeight: 500,
-            background: 'rgba(255, 102, 0, 0.1)',
-            color: '#ea580c',
-            border: '1px solid rgba(255, 102, 0, 0.24)',
+            color: 'var(--text-muted)',
             whiteSpace: 'nowrap',
           }}
         >
@@ -126,80 +129,87 @@ export default function ToolHNDiscussionsCard({
         </span>
       </div>
 
-      {/* Discussion list */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        {visibleStories.map((story) => (
-          <a
-            key={story.object_id}
-            href={story.hn_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hn-story-row"
-          >
-            <span className="hn-story-title">{story.title}</span>
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px',
-                fontSize: '0.74rem',
-                color: 'var(--text-muted)',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '3px',
-                    color: 'var(--text-secondary)',
-                    fontWeight: 500,
-                  }}
-                >
-                  <ArrowUp size={11} strokeWidth={2.5} style={{ color: '#ff6600' }} />
-                  {formatCompactNumber(story.points)}
-                </span>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '3px',
-                  }}
-                >
-                  <MessageSquare size={11} />
-                  {formatCompactNumber(story.num_comments)}
-                </span>
-                <span>{formatRelativeDate(story.created_at)}</span>
-              </div>
-              <ExternalLink size={11} style={{ opacity: 0.65, flexShrink: 0 }} />
-            </div>
-          </a>
-        ))}
-      </div>
-
-      {/* Footer link */}
-      <a
-        href={hnSearchUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn-secondary"
+      {/* Card Body */}
+      <div
+        className="glass-card"
         style={{
-          padding: '8px 14px',
-          fontSize: '0.8rem',
-          borderRadius: '10px',
+          padding: '0.75rem 1.25rem 1rem',
+          borderRadius: '16px',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '6px',
-          width: '100%',
-          textDecoration: 'none',
+          flexDirection: 'column',
+          gap: '0.5rem',
         }}
       >
-        <span>All HN Discussions</span>
-        <ExternalLink size={12} style={{ opacity: 0.75, flexShrink: 0 }} />
-      </a>
+        {/* Discussion list — flat rows separated by hairlines */}
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          {visibleStories.map((story, idx) => (
+            <div
+              key={story.object_id}
+              style={{
+                borderTop: idx > 0 ? '1px solid var(--border-subtle)' : 'none',
+              }}
+            >
+              <a
+                href={story.hn_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hn-story-row"
+              >
+                <span className="hn-story-title">{story.title}</span>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    fontSize: '0.74rem',
+                    color: 'var(--text-muted)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                        color: 'var(--text-secondary)',
+                        fontWeight: 500,
+                      }}
+                    >
+                      <ArrowUp size={11} strokeWidth={2.5} style={{ color: '#ff6600' }} />
+                      {formatCompactNumber(story.points)}
+                    </span>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '3px',
+                      }}
+                    >
+                      <MessageSquare size={11} />
+                      {formatCompactNumber(story.num_comments)}
+                    </span>
+                    <span>{formatRelativeDate(story.created_at)}</span>
+                  </div>
+                  <ExternalLink size={11} style={{ opacity: 0.65, flexShrink: 0 }} />
+                </div>
+              </a>
+            </div>
+          ))}
+        </div>
+
+        {/* Footer link */}
+        <a
+          href={hnSearchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hn-all-link"
+        >
+          <span>All HN Discussions</span>
+          <ExternalLink size={12} style={{ opacity: 0.75, flexShrink: 0 }} />
+        </a>
+      </div>
     </div>
   );
 }
