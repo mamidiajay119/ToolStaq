@@ -5,9 +5,9 @@ import { searchHNDiscussionsForTool } from '@/lib/hn';
 
 export const dynamic = 'force-dynamic';
 
-// Conservative default to stay well within Cloudflare Workers CPU & subrequest limits
-const DEFAULT_LIMIT = 40;
-const MAX_LIMIT = 100;
+// Sized to stay safely under Cloudflare Workers Free 50-subrequest limit (~40 max)
+const DEFAULT_LIMIT = 18;
+const MAX_LIMIT = 22;
 const CONCURRENCY = 5;
 const REFRESH_AGE_DAYS = 14;
 
@@ -149,11 +149,12 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // ── 2. Query HN Algolia in small concurrent batches & upsert ───────────
+    // ── 2. Query HN Algolia in small concurrent batches & batch-upsert once ─
     let matched = 0;
     let noMatch = 0;
     let errors = 0;
     const revalidatedPaths: string[] = [];
+    const upsertRows: Record<string, unknown>[] = [];
 
     for (let i = 0; i < queue.length; i += CONCURRENCY) {
       const batch = queue.slice(i, i + CONCURRENCY);
@@ -164,63 +165,57 @@ export async function GET(request: NextRequest) {
             const { stories, topPoints, totalComments } = await searchHNDiscussionsForTool(tool);
 
             if (stories.length > 0) {
-              const { error: upsertErr } = await client
-                .from('tool_hn_discussions')
-                .upsert(
-                  {
-                    tool_slug: tool.slug,
-                    tool_name: tool.tool_name,
-                    stories,
-                    story_count: stories.length,
-                    top_points: topPoints,
-                    total_comments: totalComments,
-                    status: 'ok',
-                    last_error: null,
-                    last_synced_at: nowIso,
-                  },
-                  { onConflict: 'tool_slug' }
-                );
-              if (upsertErr) throw upsertErr;
-              return { outcome: 'matched' as const, slug: tool.slug };
-            } else {
-              const { error: upsertErr } = await client
-                .from('tool_hn_discussions')
-                .upsert(
-                  {
-                    tool_slug: tool.slug,
-                    tool_name: tool.tool_name,
-                    stories: [],
-                    story_count: 0,
-                    top_points: 0,
-                    total_comments: 0,
-                    status: 'none',
-                    last_error: null,
-                    last_synced_at: nowIso,
-                  },
-                  { onConflict: 'tool_slug' }
-                );
-              if (upsertErr) throw upsertErr;
-              return { outcome: 'noMatch' as const, slug: tool.slug };
+              return {
+                outcome: 'matched' as const,
+                slug: tool.slug,
+                row: {
+                  tool_slug: tool.slug,
+                  tool_name: tool.tool_name,
+                  stories,
+                  story_count: stories.length,
+                  top_points: topPoints,
+                  total_comments: totalComments,
+                  status: 'ok',
+                  last_error: null,
+                  last_synced_at: nowIso,
+                },
+              };
             }
+            return {
+              outcome: 'noMatch' as const,
+              slug: tool.slug,
+              row: {
+                tool_slug: tool.slug,
+                tool_name: tool.tool_name,
+                stories: [],
+                story_count: 0,
+                top_points: 0,
+                total_comments: 0,
+                status: 'none',
+                last_error: null,
+                last_synced_at: nowIso,
+              },
+            };
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
             console.error(`[cron/sync-hn] Error for ${tool.slug}:`, msg);
-            await client.from('tool_hn_discussions').upsert(
-              {
+            return {
+              outcome: 'error' as const,
+              slug: tool.slug,
+              row: {
                 tool_slug: tool.slug,
                 tool_name: tool.tool_name,
                 status: 'error',
                 last_error: msg.slice(0, 250),
                 last_synced_at: nowIso,
               },
-              { onConflict: 'tool_slug' }
-            );
-            return { outcome: 'error' as const, slug: tool.slug };
+            };
           }
         })
       );
 
       for (const r of batchResults) {
+        upsertRows.push(r.row);
         if (r.outcome === 'matched') {
           matched += 1;
           revalidatedPaths.push(`/tools/${r.slug}`);
@@ -230,6 +225,13 @@ export async function GET(request: NextRequest) {
           errors += 1;
         }
       }
+    }
+
+    if (upsertRows.length > 0) {
+      const { error: upsertErr } = await client
+        .from('tool_hn_discussions')
+        .upsert(upsertRows, { onConflict: 'tool_slug' });
+      if (upsertErr) throw upsertErr;
     }
 
     // ── 3. Revalidate updated tool pages ───────────────────────────────────

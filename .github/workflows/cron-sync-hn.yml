@@ -2,29 +2,32 @@ name: Cron - Sync Hacker News Tool Discussions
 
 on:
   schedule:
-    # Twice daily at 06:43 & 18:43 UTC (40 tools/run = 80 tools/day, free Algolia HN API)
+    # Twice daily at 06:43 & 18:43 UTC — 3 batches × 18 = 54 tools/run (108 tools/day, free Algolia HN API)
     - cron: "43 6,18 * * *"
   workflow_dispatch:
     inputs:
-      limit:
-        description: "Number of tools to process (1-100)"
+      batches:
+        description: "Number of 18-tool batches to run (1-10)"
         required: false
-        default: "40"
+        default: "3"
 
 jobs:
   sync-hn:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger /api/cron/sync-hn
+      - name: Trigger /api/cron/sync-hn in safe subrequest batches
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          SYNC_LIMIT: ${{ github.event.inputs.limit || '40' }}
+          BATCHES: ${{ github.event.inputs.batches || '3' }}
         run: |
           if [ -z "$CRON_SECRET" ]; then
             echo "Error: CRON_SECRET repository secret is not set."
             exit 1
           fi
-          curl --fail-with-body -sS \
-            -H "Authorization: Bearer ${CRON_SECRET}" \
-            "https://toolstaq.com/api/cron/sync-hn?limit=${SYNC_LIMIT}"
-          echo ""
+          for i in $(seq 1 "$BATCHES"); do
+            echo "=== HN batch $i / $BATCHES ==="
+            curl --fail-with-body -sS \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              "https://toolstaq.com/api/cron/sync-hn?limit=18"
+            echo ""
+          done
