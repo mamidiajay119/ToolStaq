@@ -118,6 +118,10 @@ interface RawAlgoliaResponse {
   hits?: RawAlgoliaHit[];
 }
 
+// Whole-word AI filter so Algolia prefix matching on "AI" never matches "airstrikes", "airline", etc.
+const AI_TOPIC_TITLE_REGEX =
+  /\b(ai|a\.i\.|artificial intelligence|llm|llms|gpt|chatgpt|claude|gemini|openai|anthropic|deepmind|mistral|deepseek|llama|ollama|vllm|agent|agents|agentic|mcp|copilot|cursor|perplexity|windsurf|lovable|midjourney|elevenlabs|diffusion|neural|machine learning|deep learning|open weights|transformer|inference|embeddings|rag|vibe coding|coding agent|prompt|prompts)\b/i;
+
 const SHARED_DOMAINS = new Set([
   'github.com',
   'huggingface.co',
@@ -358,7 +362,8 @@ export async function fetchHNFeed(params: {
     query: queryStr,
     tags: cfg.tags,
     numericFilters: numericFilters.join(','),
-    hitsPerPage: String(limit),
+    // Fetch extra hits when applying whole-word AI filter so we still return up to `limit` clean stories
+    hitsPerPage: String(Math.min(50, limit + 15)),
   });
 
   try {
@@ -394,6 +399,13 @@ export async function fetchHNFeed(params: {
       const id = hit.objectID ? String(hit.objectID) : '';
       const title = (hit.title || '').trim();
       if (!id || !title || seen.has(id)) continue;
+
+      // For preset AI topics (not custom user search), enforce whole-word AI signal
+      // so Algolia prefix matching on "AI" never lets through "airstrikes", "airlines", etc.
+      if (!userQuery && (topic === 'all-ai' || topic === 'show-hn') && !AI_TOPIC_TITLE_REGEX.test(title)) {
+        continue;
+      }
+
       seen.add(id);
 
       const safeUrl = isSafeHttpUrl(hit.url);
@@ -414,6 +426,7 @@ export async function fetchHNFeed(params: {
         is_show_hn: isShowHn,
         matched_tool: matcher.matchStory(title, domain),
       });
+      if (stories.length >= limit) break;
     }
 
     return {
