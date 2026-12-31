@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     // ── 1. Fetch oldest synced (or never synced) active repo mappings ────────
     const { data: rows, error: fetchError } = await client
       .from('github_repos')
-      .select('id, entity_type, entity_slug, repo_full_name, repo_url, consecutive_failures')
+      .select('id, entity_type, entity_slug, entity_name, repo_full_name, repo_url, verification_method, consecutive_failures')
       .neq('sync_status', 'unavailable')
       .order('last_synced_at', { ascending: true, nullsFirst: true })
       .limit(limit);
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
     const targetRows = (rows ?? []) as Pick<
       GitHubRepoMetrics,
-      'id' | 'entity_type' | 'entity_slug' | 'repo_full_name' | 'repo_url' | 'consecutive_failures'
+      'id' | 'entity_type' | 'entity_slug' | 'entity_name' | 'repo_full_name' | 'repo_url' | 'verification_method' | 'consecutive_failures'
     >[];
 
     if (targetRows.length === 0) {
@@ -96,6 +96,8 @@ export async function GET(request: NextRequest) {
           id: row.id,
           entity_type: row.entity_type,
           entity_slug: row.entity_slug,
+          entity_name: row.entity_name,
+          verification_method: row.verification_method ?? 'manual',
           repo_full_name: res.canonicalFullName ?? row.repo_full_name.toLowerCase(),
           repo_url: res.repoUrl ?? row.repo_url ?? `https://github.com/${row.repo_full_name}`,
           stars: res.stars ?? 0,
@@ -129,6 +131,8 @@ export async function GET(request: NextRequest) {
           id: row.id,
           entity_type: row.entity_type,
           entity_slug: row.entity_slug,
+          entity_name: row.entity_name,
+          verification_method: row.verification_method ?? 'manual',
           repo_full_name: row.repo_full_name,
           repo_url: row.repo_url ?? `https://github.com/${row.repo_full_name}`,
           sync_status: isUnavailable ? 'unavailable' : 'error',
@@ -176,7 +180,12 @@ export async function GET(request: NextRequest) {
       rateLimitResetAt,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message =
+      err instanceof Error
+        ? err.message
+        : typeof err === 'object' && err !== null && 'message' in err
+          ? String((err as { message: unknown }).message)
+          : String(err);
     console.error('[cron/sync-github] Error:', message);
     return Response.json({ error: message }, { status: 500 });
   }
