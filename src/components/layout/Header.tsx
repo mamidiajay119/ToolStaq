@@ -2,15 +2,30 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import { Menu, X, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, X, ChevronRight, ChevronDown, Newspaper, MessageSquare } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+
+const NEWS_SUB_LINKS = [
+  {
+    href: '/news',
+    label: 'AI News',
+    description: 'Curated daily AI news & breakthroughs',
+    icon: Newspaper,
+  },
+  {
+    href: '/discussions',
+    label: 'HN Discussions',
+    description: 'Top & latest AI threads on Hacker News',
+    icon: MessageSquare,
+  },
+];
 
 const NAV_LINKS = [
   { href: '/tools', label: 'Tools' },
   { href: '/categories', label: 'Categories' },
   { href: '/providers', label: 'Providers' },
-  { href: '/news', label: 'AI News' },
+  { href: '/news', label: 'News', hasDropdown: true },
   { href: '/compare', label: 'Compare' },
   { href: '/submit', label: 'Submit Tool' },
 ];
@@ -19,6 +34,8 @@ export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
+  const newsDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -27,16 +44,29 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !newsOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setNewsOpen(false);
+      }
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (newsDropdownRef.current && !newsDropdownRef.current.contains(e.target as Node)) {
+        setNewsOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [menuOpen, newsOpen]);
 
   useEffect(() => {
     setMenuOpen(false);
+    setNewsOpen(false);
   }, [pathname]);
 
   return (
@@ -92,6 +122,76 @@ export default function Header() {
         {/* Center: Nav Links */}
         <nav className="center-nav hidden-mobile" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
+            if (item.hasDropdown) {
+              const isNewsActive =
+                pathname === '/news' ||
+                pathname.startsWith('/news/') ||
+                pathname === '/discussions' ||
+                pathname.startsWith('/discussions/');
+
+              return (
+                <div
+                  key={item.href}
+                  ref={newsDropdownRef}
+                  className="nav-dropdown-wrapper"
+                  onMouseEnter={() => setNewsOpen(true)}
+                  onMouseLeave={() => setNewsOpen(false)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={newsOpen}
+                    aria-haspopup="menu"
+                    onClick={() => setNewsOpen((prev) => !prev)}
+                    className={`header-nav-link${isNewsActive ? ' active' : ''}`}
+                    style={{ border: 'none', cursor: 'pointer', gap: '4px' }}
+                  >
+                    {item.label}
+                    <ChevronDown
+                      size={13}
+                      strokeWidth={2.25}
+                      aria-hidden="true"
+                      style={{
+                        opacity: 0.75,
+                        transform: newsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 150ms ease',
+                      }}
+                    />
+                  </button>
+
+                  {newsOpen && (
+                    <div className="nav-dropdown-menu" role="menu">
+                      {NEWS_SUB_LINKS.map((sub) => {
+                        const Icon = sub.icon;
+                        const isSubActive =
+                          pathname === sub.href || pathname.startsWith(`${sub.href}/`);
+                        return (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            role="menuitem"
+                            className={`nav-dropdown-item${isSubActive ? ' active' : ''}`}
+                            onClick={() => setNewsOpen(false)}
+                          >
+                            <span className="nav-dropdown-icon">
+                              <Icon size={15} />
+                            </span>
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                              <span style={{ fontSize: '0.84rem', fontWeight: 500, color: 'var(--text-primary)' }}>
+                                {sub.label}
+                              </span>
+                              <span style={{ fontSize: '0.73rem', color: 'var(--text-muted)', lineHeight: 1.3 }}>
+                                {sub.description}
+                              </span>
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             const isActive =
               pathname === item.href ||
               pathname.startsWith(`${item.href}/`) ||
@@ -155,6 +255,28 @@ export default function Header() {
           }}
         >
           {NAV_LINKS.map((item) => {
+            if (item.hasDropdown) {
+              return (
+                <div key={item.href} style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {NEWS_SUB_LINKS.map((sub) => {
+                    const isSubActive =
+                      pathname === sub.href || pathname.startsWith(`${sub.href}/`);
+                    return (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        aria-current={isSubActive ? 'page' : undefined}
+                        className={`header-nav-link mobile${isSubActive ? ' active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                      >
+                        {sub.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              );
+            }
+
             const isActive =
               pathname === item.href ||
               pathname.startsWith(`${item.href}/`) ||
@@ -224,6 +346,61 @@ export default function Header() {
         .header-nav-link.mobile {
           justify-content: flex-start;
           padding: 8px 4px;
+        }
+        .nav-dropdown-wrapper {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+        }
+        .nav-dropdown-menu {
+          position: absolute;
+          top: calc(100% + 10px);
+          left: 50%;
+          transform: translateX(-50%);
+          width: 268px;
+          padding: 8px;
+          border-radius: 14px;
+          background: var(--bg-card);
+          border: 1px solid var(--border-subtle);
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          z-index: 120;
+        }
+        .nav-dropdown-menu::before {
+          content: '';
+          position: absolute;
+          top: -12px;
+          left: 0;
+          right: 0;
+          height: 12px;
+        }
+        .nav-dropdown-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          padding: 10px 11px;
+          border-radius: 10px;
+          text-decoration: none;
+          transition: background 150ms ease;
+        }
+        .nav-dropdown-item:hover,
+        .nav-dropdown-item.active {
+          background: var(--bg-secondary);
+        }
+        .nav-dropdown-icon {
+          width: 30px;
+          height: 30px;
+          border-radius: 8px;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-subtle);
+          color: var(--text-primary);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          margin-top: 1px;
         }
         @media (max-width: 900px) {
           .center-nav {
