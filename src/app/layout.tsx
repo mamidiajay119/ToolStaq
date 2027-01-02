@@ -104,6 +104,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: themeScript }}
         />
+        {process.env.NODE_ENV === 'production' && cfAnalyticsToken && (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
+          />
+        )}
       </head>
       <body>
         <PostHogProvider>
@@ -131,13 +138,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', 'G-H0ZP5PQ70K');
           `}
         </Script>
-        {process.env.NODE_ENV === 'production' && cfAnalyticsToken && (
-          <Script
-            src="https://static.cloudflareinsights.com/beacon.min.js"
-            data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
-            strategy="afterInteractive"
-          />
-        )}
       </body>
     </html>
   );
